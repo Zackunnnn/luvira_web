@@ -86,7 +86,7 @@ export const HeroSection: React.FC = () => {
               Keunggulan Fitur
             </a>
             <Link href="/nasihat" className="hover:text-deep-forest transition-colors">
-              Nasihat Syar&apos;i
+              Nasehat
             </Link>
             <Link href="/track" className="text-leaf-olive hover:text-deep-forest transition-colors flex items-center gap-1 font-extrabold">
               Lacak Pesanan
@@ -99,7 +99,7 @@ export const HeroSection: React.FC = () => {
               href="/nasihat"
               className="md:hidden text-xs font-bold text-deep-forest px-2 py-1.5 rounded-xl border border-deep-forest/15 hover:bg-deep-forest/5"
             >
-              Nasihat
+              Nasehat
             </Link>
             <Link
               href="/track"

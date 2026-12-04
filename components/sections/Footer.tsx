@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Mail, MapPin } from 'lucide-react';
+import Link from 'next/link';
+import { BookOpen, Mail, MapPin } from 'lucide-react';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 
 /**
@@ -48,6 +49,21 @@ export const Footer: React.FC = () => {
             >
               admin@luvira.id
             </a>
+          </div>
+
+          <span className="hidden sm:inline text-warm-cream/30 select-none" aria-hidden="true">
+            •
+          </span>
+
+          {/* Nasehat Link */}
+          <div className="inline-flex items-center gap-1.5">
+            <BookOpen className="w-4 h-4 text-dusty-rose shrink-0" aria-hidden="true" />
+            <Link
+              href="/nasihat"
+              className="font-medium text-warm-cream/90 hover:text-white underline underline-offset-4 decoration-warm-cream/30 hover:decoration-dusty-rose transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-dusty-rose/50 rounded-sm"
+            >
+              Nasehat
+            </Link>
           </div>
         </div>
 
