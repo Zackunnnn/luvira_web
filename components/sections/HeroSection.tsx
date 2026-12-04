@@ -22,7 +22,7 @@ export const HeroSection: React.FC = () => {
   const totalItems = getTotalItems(); // Calculate total items currently in cart
 
   // Access dynamic product catalog from Zustand store
-  const { products } = useProductStore();
+  const { products, isLoading, hasFetched } = useProductStore();
 
   // Access dynamic site content from Zustand store
   const { content } = useContentStore();
@@ -36,8 +36,9 @@ export const HeroSection: React.FC = () => {
   // Use dynamic content once mounted on client, fallback to default during SSR
   const heroCopy = mounted ? content.hero : DEFAULT_SITE_CONTENT.hero;
 
-  // Select the first product as the hero spotlight feature product (if catalog is not empty)
-  const spotlightProduct = mounted && products.length > 0 ? products[0] : null;
+  // Select the first product as the hero spotlight feature product only after API fetch completes
+  const isSpotlightLoading = !mounted || isLoading || !hasFetched;
+  const spotlightProduct = !isSpotlightLoading && products.length > 0 ? products[0] : null;
   // Track which color variant is currently displayed in the spotlight card
   const [activeVariantId, setActiveVariantId] = useState<string | null>(null);
   const activeVariant = spotlightProduct?.variants.find(v => v.id === activeVariantId) || spotlightProduct?.variants[0] || null;
@@ -175,7 +176,30 @@ export const HeroSection: React.FC = () => {
             </div>
 
             {/* RIGHT COLUMN: Interactive Product Spotlight Showcase Card */}
-            {spotlightProduct && activeVariant && (
+            {isSpotlightLoading ? (
+            <div className="lg:col-span-5" aria-busy="true" aria-label="Memuat produk unggulan">
+              <div className="relative rounded-3xl bg-gradient-to-br from-white to-warm-cream p-4 sm:p-6 border border-deep-forest/15 shadow-xl mt-6 lg:mt-0 animate-pulse">
+                <div className="relative aspect-square w-full rounded-2xl bg-deep-forest/5 border border-deep-forest/10 mb-4 mt-2" />
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="h-5 w-40 rounded-full bg-deep-forest/10" />
+                    <div className="space-y-1 flex flex-col items-end">
+                      <div className="h-3 w-16 rounded-full bg-deep-forest/10" />
+                      <div className="h-4 w-20 rounded-full bg-deep-forest/15" />
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <div className="h-3 w-28 rounded-full bg-deep-forest/10" />
+                    <div className="flex gap-1.5">
+                      {Array.from({ length: 5 }).map((_, idx) => (
+                        <div key={idx} className="w-6 h-6 rounded-full bg-deep-forest/10" />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            ) : spotlightProduct && activeVariant && (
             <div className="lg:col-span-5">
               {/* Spotlight container with gradient border and shadow */}
               <div className="relative rounded-3xl bg-gradient-to-br from-white to-warm-cream p-4 sm:p-6 border border-deep-forest/15 shadow-xl mt-6 lg:mt-0">

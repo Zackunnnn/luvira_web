@@ -55,6 +55,7 @@ interface ProductState {
   products: Product[];
   categories: Category[];
   isLoading: boolean;
+  hasFetched: boolean;
 
   fetchProducts: () => Promise<void>;
   
@@ -73,9 +74,10 @@ interface ProductState {
 }
 
 export const useProductStore = create<ProductState>()((set, get) => ({
-  products: MOCK_PRODUCTS,
-  categories: deriveCategoriesFromProducts(MOCK_PRODUCTS),
-  isLoading: false,
+  products: [],
+  categories: DEFAULT_CATEGORIES,
+  isLoading: true,
+  hasFetched: false,
 
   fetchProducts: async () => {
     set({ isLoading: true });
@@ -108,7 +110,7 @@ export const useProductStore = create<ProductState>()((set, get) => ({
         categories: deriveCategoriesFromProducts(MOCK_PRODUCTS),
       });
     } finally {
-      set({ isLoading: false });
+      set({ isLoading: false, hasFetched: true });
     }
   },
 
