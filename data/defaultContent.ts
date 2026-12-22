@@ -5,15 +5,15 @@ import { SiteContent } from '@/types/content';
 
 export const DEFAULT_SITE_CONTENT: SiteContent = {
   hero: {
-    announcement: '✨ Spesial Promo: Nikmati Subsidi Ongkir Otomatis & Garansi Kualitas Anti-Meral',
+    announcement: '✨ Spesial Promo: Nikmati Subsidi Ongkir Otomatis & Garansi Kualitas Anti-Melar',
     tagline: 'Lux • Lovable • Innovative • Radiant',
     badge: '✦ 100% Premium Muslimah Activewear',
     headline: 'LUVIRA: Lux, Lovable, Innovative dan Radiant.',
     subheadline:
       'Melangkah produktif, menjaga kesantunan dengan elegan. Dirancang khusus untuk muslimah aktif yang dinamis, kaos kaki premium kami menghadirkan sentuhan Lux yang berkelas, kenyamanan Lovable sepanjang hari, inovasi wudu yang Innovative, untuk mendukung auramu tetap Radiant di setiap aktivitas.',
     ctaText: 'Pilih Koleksi Eksklusif',
-    trustBadge1: 'Garansi Anti-Meral & Adem',
-    trustBadge2: '10.000+ Pilihan Muslimah Indonesia',
+    trustBadge1: 'Garansi Anti-Melar & Adem',
+    trustBadge2: '',
   },
   about: {
     badge: 'Filosofi Brand Luvira',

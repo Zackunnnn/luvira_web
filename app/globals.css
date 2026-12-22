@@ -1,26 +1,58 @@
 @import "tailwindcss";
 
 @theme {
-  --color-deep-forest: #1E4D48;
-  --color-leaf-olive: #748E44;
-  --color-dusty-rose: #D78A7E;
-  --color-warm-cream: #FDFBF7;
-  --color-muted-charcoal: #2D3748;
+  /* Palet Terkunci: Olive & Silk Botanical */
+  --color-warm-cream: #FAF7F2;
+  --color-soft-sand: #F2ECE1;
+  --color-deep-forest: #1D332A;
+  --color-teal: #2A6B6F;
+  --color-olive: #768465;
+  --color-dusty-rose: #D89A9E;
 
-  --color-deep-forest-hover: #173D39;
-  --color-leaf-olive-hover: #5F7437;
-  --color-dusty-rose-hover: #C57569;
+  /* Turunan Fungsional (WCAG AA Terjaga) */
+  --color-deep-forest-hover: #14261F;
+  --color-teal-hover: #21565A;
+  --color-olive-text: #4F5B42;
+  --color-dusty-rose-hover: #C27E83;
+  --color-ink: #1D332A;
+  --color-ink-muted: #4A554E;
+  --color-border-subtle: #E3DACB;
+  --color-surface: #FFFFFF;
+
+  /* Semantic Status (Harmonis Botanical) */
+  --color-status-error: #9E3A3E;
+  --color-status-error-bg: #FBF1F1;
+  --color-status-warning: #8C5A1B;
+  --color-status-warning-bg: #FAF3E6;
+  --color-status-success: #2A6B6F;
+  --color-status-success-bg: #ECF3F3;
+
+  /* Alias kompatibilitas mundur untuk dashboard (tidak dirombak di Fase 1) */
+  --color-leaf-olive: #768465;
+  --color-leaf-olive-hover: #5E6B4F;
+  --color-muted-charcoal: #4A554E;
+
+  /* Tipografi: Plus Jakarta Sans satu-satunya font brand */
+  --font-sans: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
+
+  /* Radius & Shadow Disiplin */
+  --radius-card: 0.75rem;
+  --radius-control: 0.5rem;
+  --radius-modal: 1rem;
+  --shadow-subtle: 0 1px 2px rgba(29, 51, 42, 0.06);
+  --shadow-float: 0 8px 24px rgba(29, 51, 42, 0.14);
 }
 
 :root {
-  --background: #FDFBF7;
-  --foreground: #2D3748;
+  --background: #FAF7F2;
+  --foreground: #1D332A;
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  font-family: var(--font-sans);
   overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
 }
@@ -32,11 +64,11 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #FDFBF7;
+  background: #FAF7F2;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #D78A7E;
+  background: #D89A9E;
   border-radius: 9999px;
 }
 

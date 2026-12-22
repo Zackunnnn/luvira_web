@@ -4,17 +4,19 @@
 import type { Metadata, Viewport } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { ToastViewport } from '@/components/ui/Toast';
 import './globals.css';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800'],
+  display: 'swap',
   variable: '--font-plus-jakarta',
 });
 
 // Viewport configuration for mobile devices and iPhone safe area insets
 export const viewport: Viewport = {
-  themeColor: '#1E4D48',
+  themeColor: '#1D332A',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
@@ -63,9 +65,9 @@ export const metadata: Metadata = {
     siteName: 'Luvira Official',
     images: [
       {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
+        url: '/logo-luvira.png',
+        width: 672,
+        height: 374,
         alt: 'Luvira Modest Sock Brand Collection',
       },
     ],
@@ -77,14 +79,14 @@ export const metadata: Metadata = {
     title: "Luvira | Kemewahan Langkah Kaus Kaki Modest & Syar'i",
     description:
       'Koleksi kaus kaki split-toe, anti-dirty black sole, dan anti-slip grip premium untuk muslimah aktif.',
-    images: ['/og-image.jpg'],
+    images: ['/logo-luvira.png'],
     creator: '@luvira_official',
   },
   category: 'fashion',
   icons: {
-    icon: '/brand/luvira-logo.png',
-    shortcut: '/brand/luvira-logo.png',
-    apple: '/brand/luvira-logo.png',
+    icon: '/logo-luvira.png',
+    shortcut: '/logo-luvira.png',
+    apple: '/logo-luvira.png',
   },
   appleWebApp: {
     capable: true,
@@ -106,11 +108,12 @@ export default function RootLayout({
     >
       <body
         suppressHydrationWarning
-        className="min-h-full flex flex-col bg-[#FDFBF7] text-[#2D3748] selection:bg-dusty-rose selection:text-white overflow-x-hidden antialiased"
+        className="min-h-full flex flex-col bg-warm-cream text-ink font-sans selection:bg-dusty-rose selection:text-deep-forest overflow-x-hidden antialiased"
       >
         {/* Schema.org JSON-LD Structured Data inside body to avoid SSR head hydration mismatch */}
         <JsonLd />
         {children}
+        <ToastViewport />
       </body>
     </html>
   );

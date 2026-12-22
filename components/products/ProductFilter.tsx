@@ -8,7 +8,6 @@ interface ProductFilterProps {
   onFilterChange: (filter: FilterCategory) => void;
 }
 
-// Icon Mapping
 const ICON_MAP: Record<string, React.ElementType> = {
   Sparkles,
   Layers,
@@ -24,30 +23,31 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
 }) => {
   const { categories } = useProductStore();
 
-  // Combine static 'all' category with dynamic store categories
   const allCategories = [
     { id: 'all' as FilterCategory, label: 'Semua Koleksi', iconName: 'Flame' },
     ...categories,
   ];
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-3">
+    <div className="w-full max-w-7xl mx-auto px-0 sm:px-6 lg:px-12 py-2">
       <div className="flex items-center justify-start md:justify-center gap-2 overflow-x-auto no-scrollbar pb-2 pt-1">
         {allCategories.map((cat) => {
-          const Icon = ICON_MAP[cat.iconName] || Tag; // Fallback to Tag if not found
+          const Icon = ICON_MAP[cat.iconName] || Tag;
           const isActive = activeFilter === cat.id;
 
           return (
             <button
+              type="button"
               key={cat.id}
               onClick={() => onFilterChange(cat.id)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
+              aria-pressed={isActive}
+              className={`flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal/40 ${
                 isActive
-                  ? 'bg-deep-forest text-warm-cream shadow-md shadow-deep-forest/20 scale-102 ring-2 ring-deep-forest/30'
-                  : 'bg-white text-muted-charcoal/80 border border-deep-forest/10 hover:bg-warm-cream hover:text-deep-forest'
+                  ? 'bg-deep-forest text-warm-cream border border-deep-forest'
+                  : 'bg-surface text-ink-muted border border-border-subtle hover:bg-soft-sand hover:text-deep-forest'
               }`}
             >
-              <Icon className={`w-4 h-4 ${isActive ? 'text-dusty-rose' : 'text-leaf-olive'}`} />
+              <Icon className={`w-4 h-4 ${isActive ? 'text-dusty-rose' : 'text-teal'}`} />
               <span>{cat.label}</span>
             </button>
           );

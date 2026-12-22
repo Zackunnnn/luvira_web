@@ -17,7 +17,7 @@ export const JsonLd: React.FC = () => {
         url: 'https://luvira.id',
         logo: {
           '@type': 'ImageObject',
-          url: 'https://luvira.id/logo.png',
+          url: 'https://luvira.id/logo-luvira.png',
           caption: 'Luvira Official Logo',
         },
         description:

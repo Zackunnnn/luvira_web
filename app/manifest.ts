@@ -10,17 +10,17 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Toko Resmi Kaus Kaki Modest & Syar’i Luvira',
     start_url: '/',
     display: 'standalone',
-    background_color: '#FDFBF7',
-    theme_color: '#1E4D48',
+    background_color: '#FAF7F2',
+    theme_color: '#1D332A',
     orientation: 'portrait',
     icons: [
       {
-        src: '/brand/luvira-logo.png',
+        src: '/logo-luvira.png',
         sizes: '192x192 512x512',
         type: 'image/png',
       },
       {
-        src: '/brand/luvira-logo.png',
+        src: '/logo-luvira.png',
         sizes: '180x180',
         type: 'image/png',
       },
