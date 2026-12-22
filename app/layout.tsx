@@ -4,6 +4,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { ToastViewport } from '@/components/ui/Toast';
 import './globals.css';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -112,6 +113,7 @@ export default function RootLayout({
         {/* Schema.org JSON-LD Structured Data inside body to avoid SSR head hydration mismatch */}
         <JsonLd />
         {children}
+        <ToastViewport />
       </body>
     </html>
   );
