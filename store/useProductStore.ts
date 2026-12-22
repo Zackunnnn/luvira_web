@@ -5,57 +5,21 @@ import { create } from 'zustand';
 import { Product, Category } from '@/types/product';
 import { MOCK_PRODUCTS } from '@/data/products';
 
-export const CATEGORY_LABEL_MAP: Record<string, { label: string; iconName: string }> = {
-  'emboss': { label: 'Emboss', iconName: 'Sparkles' },
-  'emboss-split-toe': { label: 'Emboss Split Toe', iconName: 'Sparkles' },
-  'black-sole': { label: 'Black Sole', iconName: 'Layers' },
-  'black-sole-split-toe': { label: 'Black Sole Split Toe', iconName: 'Layers' },
-  'anti-slip-split-toe': { label: 'Anti-Slip Split Toe', iconName: 'ShieldCheck' },
-};
+import {
+  CATEGORY_LABEL_MAP,
+  DEFAULT_CATEGORIES,
+  deriveCategoriesFromProducts,
+} from '@/lib/catalog/categories';
 
-export const DEFAULT_CATEGORIES: Category[] = [
-  { id: 'emboss', label: 'Emboss', iconName: 'Sparkles' },
-  { id: 'emboss-split-toe', label: 'Emboss Split Toe', iconName: 'Sparkles' },
-  { id: 'black-sole', label: 'Black Sole', iconName: 'Layers' },
-  { id: 'black-sole-split-toe', label: 'Black Sole Split Toe', iconName: 'Layers' },
-  { id: 'anti-slip-split-toe', label: 'Anti-Slip Split Toe', iconName: 'ShieldCheck' },
-];
-
-/**
- * Pengaman Awan: turunkan daftar kategori langsung dari model produk yang ada di katalog,
- * diurutkan sesuai urutan baku DEFAULT_CATEGORIES.
- */
-export function deriveCategoriesFromProducts(products: Product[]): Category[] {
-  if (!products || products.length === 0) {
-    return DEFAULT_CATEGORIES;
-  }
-  const existingModels = new Set(products.map((p) => p.model).filter(Boolean));
-  const categories: Category[] = [];
-
-  for (const def of DEFAULT_CATEGORIES) {
-    if (existingModels.has(def.id)) {
-      categories.push(def);
-    }
-  }
-
-  for (const model of existingModels) {
-    if (!DEFAULT_CATEGORIES.some((c) => c.id === model)) {
-      categories.push({
-        id: model,
-        label: CATEGORY_LABEL_MAP[model]?.label || model,
-        iconName: CATEGORY_LABEL_MAP[model]?.iconName || 'Tag',
-      });
-    }
-  }
-
-  return categories.length > 0 ? categories : DEFAULT_CATEGORIES;
-}
+export { CATEGORY_LABEL_MAP, DEFAULT_CATEGORIES, deriveCategoriesFromProducts };
 
 interface ProductState {
   products: Product[];
   categories: Category[];
   isLoading: boolean;
   hasFetched: boolean;
+  hasError: boolean;
+  isMock: boolean;
 
   fetchProducts: () => Promise<void>;
   
@@ -78,37 +42,71 @@ export const useProductStore = create<ProductState>()((set, get) => ({
   categories: DEFAULT_CATEGORIES,
   isLoading: true,
   hasFetched: false,
+  hasError: false,
+  isMock: false,
 
   fetchProducts: async () => {
-    set({ isLoading: true });
+    const isDev = process.env.NODE_ENV === 'development';
+    set({ isLoading: true, hasError: false });
     try {
       const res = await fetch('/api/products', { cache: 'no-store' });
       if (res.ok) {
         const json = await res.json();
-        if (json.data && Array.isArray(json.data)) {
-          const loadedProducts = json.warning ? MOCK_PRODUCTS : json.data;
+        if (json.data && Array.isArray(json.data) && !json.warning) {
+          const loadedProducts = json.data;
           set({
             products: loadedProducts,
             categories: deriveCategoriesFromProducts(loadedProducts),
+            hasError: false,
+            isMock: Boolean(json.isMock),
           });
-        } else {
+        } else if (isDev) {
           set({
             products: MOCK_PRODUCTS,
             categories: deriveCategoriesFromProducts(MOCK_PRODUCTS),
+            hasError: false,
+            isMock: true,
+          });
+        } else {
+          set({
+            products: [],
+            categories: [],
+            hasError: true,
+            isMock: false,
           });
         }
-      } else {
+      } else if (isDev) {
         set({
           products: MOCK_PRODUCTS,
           categories: deriveCategoriesFromProducts(MOCK_PRODUCTS),
+          hasError: false,
+          isMock: true,
+        });
+      } else {
+        set({
+          products: [],
+          categories: [],
+          hasError: true,
+          isMock: false,
         });
       }
     } catch (e) {
-      console.warn('Failed to fetch products from API, using default catalog', e);
-      set({
-        products: MOCK_PRODUCTS,
-        categories: deriveCategoriesFromProducts(MOCK_PRODUCTS),
-      });
+      console.warn('Failed to fetch products from API', e);
+      if (isDev) {
+        set({
+          products: MOCK_PRODUCTS,
+          categories: deriveCategoriesFromProducts(MOCK_PRODUCTS),
+          hasError: false,
+          isMock: true,
+        });
+      } else {
+        set({
+          products: [],
+          categories: [],
+          hasError: true,
+          isMock: false,
+        });
+      }
     } finally {
       set({ isLoading: false, hasFetched: true });
     }

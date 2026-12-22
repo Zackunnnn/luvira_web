@@ -11,6 +11,7 @@ import { can } from '@/lib/permissions';
 import { audit } from '@/lib/audit';
 import { Role } from '@prisma/client';
 import { recordLuviChangeLog } from '@/lib/changelog';
+import { revalidateCatalogCache } from '@/lib/catalog/server-catalog';
 
 export const dynamic = 'force-dynamic';
 
@@ -67,6 +68,8 @@ export async function PUT(request: NextRequest) {
       before: { price: existingProduct.price, originalPrice: existingProduct.originalPrice },
       after: { price: updated.price, originalPrice: updated.originalPrice },
     });
+
+    revalidateCatalogCache();
 
     let changeLog = null;
     if (isLuviBot) {

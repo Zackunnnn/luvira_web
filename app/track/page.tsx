@@ -24,7 +24,16 @@ import {
   Copy,
   Check,
 } from 'lucide-react';
-import { OrderStatus } from '@prisma/client';
+const ORDER_STATUS = {
+  MENUNGGU_PEMBAYARAN: 'MENUNGGU_PEMBAYARAN',
+  MENUNGGU_VERIFIKASI: 'MENUNGGU_VERIFIKASI',
+  DIPROSES: 'DIPROSES',
+  DIKIRIM: 'DIKIRIM',
+  SELESAI: 'SELESAI',
+  DIBATALKAN: 'DIBATALKAN',
+} as const;
+
+type OrderStatusValue = (typeof ORDER_STATUS)[keyof typeof ORDER_STATUS];
 
 function TrackOrderContent() {
   const searchParams = useSearchParams();
@@ -130,20 +139,20 @@ function TrackOrderContent() {
     }
   };
 
-  const getStepStatus = (stepStatus: OrderStatus) => {
+  const getStepStatus = (stepStatus: OrderStatusValue) => {
     if (!orderData) return 'pending';
-    const statusOrder: OrderStatus[] = [
-      OrderStatus.MENUNGGU_PEMBAYARAN,
-      OrderStatus.MENUNGGU_VERIFIKASI,
-      OrderStatus.DIPROSES,
-      OrderStatus.DIKIRIM,
-      OrderStatus.SELESAI,
+    const statusOrder: OrderStatusValue[] = [
+      ORDER_STATUS.MENUNGGU_PEMBAYARAN,
+      ORDER_STATUS.MENUNGGU_VERIFIKASI,
+      ORDER_STATUS.DIPROSES,
+      ORDER_STATUS.DIKIRIM,
+      ORDER_STATUS.SELESAI,
     ];
 
     const currentIdx = statusOrder.indexOf(orderData.status);
     const stepIdx = statusOrder.indexOf(stepStatus);
 
-    if (orderData.status === OrderStatus.DIBATALKAN) return 'cancelled';
+    if (orderData.status === ORDER_STATUS.DIBATALKAN) return 'cancelled';
     if (currentIdx >= stepIdx) return 'completed';
     return 'upcoming';
   };

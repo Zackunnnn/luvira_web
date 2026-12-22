@@ -1,11 +1,9 @@
 // FeatureHighlight.tsx — Dynamically showcases sock technology and material features.
 
-'use client';
-
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Footprints, Shield, Wind, Layers, CheckCircle2 } from 'lucide-react';
-import { useContentStore } from '@/store/useContentStore';
 import { DEFAULT_SITE_CONTENT } from '@/data/defaultContent';
+import type { FeaturesContent } from '@/types/content';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 
@@ -17,15 +15,13 @@ const FEATURE_COLORS = [
   'bg-dusty-rose/25 text-deep-forest',
 ];
 
-export const FeatureHighlight: React.FC = () => {
-  const { content } = useContentStore();
-  const [mounted, setMounted] = useState(false);
+interface FeatureHighlightProps {
+  featuresCopy?: FeaturesContent;
+}
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const featuresCopy = mounted ? content.features : DEFAULT_SITE_CONTENT.features;
+export const FeatureHighlight: React.FC<FeatureHighlightProps> = ({
+  featuresCopy = DEFAULT_SITE_CONTENT.features,
+}) => {
   const items = Array.isArray(featuresCopy.items)
     ? featuresCopy.items
     : DEFAULT_SITE_CONTENT.features.items;

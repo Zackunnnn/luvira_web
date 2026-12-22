@@ -1,15 +1,14 @@
-// JsonLd.tsx — Unified Schema.org Structured Data (JSON-LD) for Luvira.
-// Combines Organization, WebSite, and ItemList into a single @graph array inside one script tag with unique id to prevent hydration mismatch.
+// JsonLd.tsx — Schema.org Structured Data (JSON-LD) for Luvira.
+// Global JsonLd outputs Organization + WebSite only (never hardcoded MOCK_PRODUCTS prices).
+// ProductCatalogJsonLd outputs ItemList strictly from real server-loaded products.
 
 import React from 'react';
-import { MOCK_PRODUCTS } from '@/data/products';
+import type { Product } from '@/types/product';
 
 export const JsonLd: React.FC = () => {
-  // Unified Schema.org using @graph structure
-  const unifiedSchema = {
+  const globalSchema = {
     '@context': 'https://schema.org',
     '@graph': [
-      // 1. Organization Schema
       {
         '@type': 'Organization',
         '@id': 'https://luvira.id/#organization',
@@ -35,8 +34,6 @@ export const JsonLd: React.FC = () => {
           availableLanguage: ['Indonesian', 'English'],
         },
       },
-
-      // 2. WebSite Schema
       {
         '@type': 'WebSite',
         '@id': 'https://luvira.id/#website',
@@ -51,45 +48,6 @@ export const JsonLd: React.FC = () => {
           'query-input': 'required name=search_term_string',
         },
       },
-
-      // 3. ItemList / Product Catalog Schema
-      {
-        '@type': 'ItemList',
-        '@id': 'https://luvira.id/#itemlist',
-        name: 'Koleksi Kaus Kaki Modest Syar’i Luvira',
-        description: 'Daftar produk kaus kaki premium wudhu-friendly dan ergonomic split-toe Luvira.',
-        numberOfItems: MOCK_PRODUCTS.length,
-        itemListElement: MOCK_PRODUCTS.map((product, index) => ({
-          '@type': 'ListItem',
-          position: index + 1,
-          item: {
-            '@type': 'Product',
-            name: product.name,
-            description: product.description,
-            image: `https://luvira.id${product.variants[0]?.image || '/products/classic-cream.png'}`,
-            brand: {
-              '@type': 'Brand',
-              name: 'Luvira',
-            },
-            offers: {
-              '@type': 'Offer',
-              url: 'https://luvira.id/#products',
-              priceCurrency: 'IDR',
-              price: product.price,
-              availability: 'https://schema.org/InStock',
-              itemCondition: 'https://schema.org/NewCondition',
-              seller: {
-                '@id': 'https://luvira.id/#organization',
-              },
-            },
-            aggregateRating: {
-              '@type': 'AggregateRating',
-              ratingValue: product.rating,
-              reviewCount: product.reviewsCount || 128,
-            },
-          },
-        })),
-      },
     ],
   };
 
@@ -97,7 +55,71 @@ export const JsonLd: React.FC = () => {
     <script
       id="luvira-jsonld"
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(unifiedSchema) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(globalSchema) }}
+    />
+  );
+};
+
+interface ProductCatalogJsonLdProps {
+  products: Product[];
+}
+
+export const ProductCatalogJsonLd: React.FC<ProductCatalogJsonLdProps> = ({ products }) => {
+  if (!products || products.length === 0) return null;
+
+  const catalogSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    '@id': 'https://luvira.id/#itemlist',
+    name: 'Koleksi Kaus Kaki Modest Syar’i Luvira',
+    description: 'Daftar produk kaus kaki premium wudhu-friendly dan ergonomic split-toe Luvira.',
+    numberOfItems: products.length,
+    itemListElement: products.map((product, index) => {
+      const imagePath = product.variants[0]?.image;
+      const imageUrl =
+        imagePath && imagePath.startsWith('http')
+          ? imagePath
+          : imagePath && imagePath.startsWith('/')
+            ? `https://luvira.id${imagePath}`
+            : undefined;
+
+      const item: Record<string, unknown> = {
+        '@type': 'Product',
+        name: product.name,
+        description: product.description,
+        brand: {
+          '@type': 'Brand',
+          name: 'Luvira',
+        },
+        offers: {
+          '@type': 'Offer',
+          url: 'https://luvira.id/#catalog',
+          priceCurrency: 'IDR',
+          price: product.price,
+          itemCondition: 'https://schema.org/NewCondition',
+          seller: {
+            '@id': 'https://luvira.id/#organization',
+          },
+        },
+      };
+
+      if (imageUrl) {
+        item.image = imageUrl;
+      }
+
+      return {
+        '@type': 'ListItem',
+        position: index + 1,
+        item,
+      };
+    }),
+  };
+
+  return (
+    <script
+      id="luvira-catalog-jsonld"
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(catalogSchema) }}
     />
   );
 };

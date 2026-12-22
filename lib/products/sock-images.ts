@@ -149,6 +149,23 @@ export function resolveSockImage(
 }
 
 /**
+ * Pure fallback URL resolver for React state onError handlers (used with next/image).
+ */
+export function getNextSockFallbackSrc(
+  currentSrc: string,
+  fallbackHex = '#D78A7E',
+  model = 'emboss'
+): string {
+  if (currentSrc.includes('/socks-web/')) {
+    return currentSrc.replace('/socks-web/', '/socks/');
+  }
+  if (!currentSrc.includes('/socks-web/est1.webp') && !currentSrc.startsWith('data:image/svg')) {
+    return '/socks-web/est1.webp';
+  }
+  return generateSockSvg(fallbackHex, fallbackHex, model as any);
+}
+
+/**
  * Image onError fallback handler for <img> elements
  */
 export function handleSockImageError(

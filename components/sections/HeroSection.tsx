@@ -6,37 +6,40 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { ShoppingBag, ShieldCheck, Heart, ArrowDown } from 'lucide-react';
 import { useCartStore } from '@/store/useCartStore';
-import { useProductStore } from '@/store/useProductStore';
-import { useContentStore } from '@/store/useContentStore';
 import { DEFAULT_SITE_CONTENT } from '@/data/defaultContent';
+import type { HeroContent } from '@/types/content';
+import type { Product } from '@/types/product';
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
-import { Skeleton } from '@/components/ui/Skeleton';
 import { LocationSelectorBar } from '@/components/store/LocationSelectorModal';
 
-export const HeroSection: React.FC = () => {
+interface HeroSectionProps {
+  heroCopy?: HeroContent;
+  spotlightProduct?: Product | null;
+  isMockData?: boolean;
+}
+
+export const HeroSection: React.FC<HeroSectionProps> = ({
+  heroCopy = DEFAULT_SITE_CONTENT.hero,
+  spotlightProduct = null,
+  isMockData = false,
+}) => {
   const { openCart, getTotalItems } = useCartStore();
   const totalItems = getTotalItems();
-
-  const { products, isLoading, hasFetched } = useProductStore();
-  const { content } = useContentStore();
 
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  const heroCopy = mounted ? content.hero : DEFAULT_SITE_CONTENT.hero;
   const announcementText = (heroCopy.announcement || '').replace(/anti-meral/gi, 'Anti-Melar');
   const trustBadge1Text = (heroCopy.trustBadge1 || '').replace(/anti-meral/gi, 'Anti-Melar');
   const showTrustBadge2 =
     Boolean(heroCopy.trustBadge2) && !/10\.000/i.test(heroCopy.trustBadge2);
 
-  const isSpotlightLoading = !mounted || isLoading || !hasFetched;
-  const spotlightProduct = !isSpotlightLoading && products.length > 0 ? products[0] : null;
   const [activeVariantId, setActiveVariantId] = useState<string | null>(null);
   const activeVariant =
     spotlightProduct?.variants.find((v) => v.id === activeVariantId) ||
@@ -179,99 +182,76 @@ export const HeroSection: React.FC = () => {
               </div>
             </div>
 
-            {/* RIGHT COLUMN: Product Spotlight */}
-            {isSpotlightLoading ? (
-              <div className="lg:col-span-5" aria-busy="true" aria-label="Memuat produk unggulan">
-                <Card className="p-4 sm:p-6 mt-4 lg:mt-0 space-y-4">
-                  <Skeleton className="aspect-square w-full rounded-lg" />
+            {/* RIGHT COLUMN: Product Spotlight (Server-rendered, no skeleton flash) */}
+            {spotlightProduct && activeVariant && (
+              <div className="lg:col-span-5">
+                <Card className="relative p-4 sm:p-6 mt-4 lg:mt-0">
+                  <div className="relative aspect-square w-full rounded-lg overflow-hidden bg-soft-sand border border-border-subtle mb-4">
+                    <div className="absolute top-3 left-3 z-10 flex flex-wrap gap-1.5">
+                      <Badge variant="rose">{spotlightProduct.badge || 'Best Seller'}</Badge>
+                      {isMockData && (
+                        <Badge variant="secondary">Mode Dev (Harga Mock)</Badge>
+                      )}
+                    </div>
+                    <Image
+                      src={activeVariant.image}
+                      alt={spotlightProduct.name}
+                      fill
+                      priority
+                      fetchPriority="high"
+                      sizes="(max-width: 1024px) 100vw, 42vw"
+                      className="object-cover transition-transform duration-500 hover:scale-105"
+                      unoptimized={activeVariant.image.startsWith('data:')}
+                    />
+                  </div>
+
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-4">
-                      <Skeleton className="h-5 w-40" />
-                      <div className="space-y-1 flex flex-col items-end">
-                        <Skeleton className="h-3 w-16" />
-                        <Skeleton className="h-4 w-20" />
+                    <div className="flex items-center justify-between gap-3">
+                      <h2 className="font-bold text-base text-deep-forest">
+                        {spotlightProduct.name}
+                      </h2>
+                      <div className="text-right shrink-0">
+                        {spotlightProduct.originalPrice && (
+                          <span className="block text-xs line-through text-ink-muted leading-none mb-0.5 tabular-nums">
+                            Rp {spotlightProduct.originalPrice.toLocaleString('id-ID')}
+                          </span>
+                        )}
+                        <span className="font-bold text-sm text-teal tabular-nums">
+                          Rp {spotlightProduct.price.toLocaleString('id-ID')}
+                        </span>
                       </div>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <Skeleton className="h-3 w-28" />
-                      <div className="flex gap-1.5">
-                        {Array.from({ length: 5 }).map((_, idx) => (
-                          <Skeleton key={idx} className="w-6 h-6 rounded-full" />
+
+                    <div className="flex flex-col gap-1.5 text-xs">
+                      <span className="text-ink-muted">
+                        Warna Tampil: <strong className="text-deep-forest">{activeVariant.name}</strong>
+                      </span>
+                      <div className="flex flex-wrap gap-0.5 -ml-2">
+                        {spotlightProduct.variants.map((v) => (
+                          <button
+                            type="button"
+                            key={v.id}
+                            onClick={() => setActiveVariantId(v.id)}
+                            className="w-11 h-11 rounded-full flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal/40"
+                            title={v.name}
+                            aria-label={`Pilih warna ${v.name}`}
+                            aria-pressed={v.id === activeVariant.id}
+                          >
+                            <span
+                              className={`w-6 h-6 rounded-full border-2 block transition-transform ${
+                                v.id === activeVariant.id
+                                  ? 'border-deep-forest scale-110 ring-2 ring-deep-forest/20'
+                                  : 'border-border-subtle'
+                              }`}
+                              style={{ backgroundColor: v.hex }}
+                            />
+                          </button>
                         ))}
                       </div>
                     </div>
                   </div>
                 </Card>
               </div>
-            ) : (
-              spotlightProduct &&
-              activeVariant && (
-                <div className="lg:col-span-5">
-                  <Card className="relative p-4 sm:p-6 mt-4 lg:mt-0">
-                    <div className="relative aspect-square w-full rounded-lg overflow-hidden bg-soft-sand border border-border-subtle mb-4">
-                      <div className="absolute top-3 left-3 z-10">
-                        <Badge variant="rose">{spotlightProduct.badge || 'Best Seller'}</Badge>
-                      </div>
-                      <Image
-                        src={activeVariant.image}
-                        alt={spotlightProduct.name}
-                        fill
-                        priority
-                        fetchPriority="high"
-                        sizes="(max-width: 1024px) 100vw, 40vw"
-                        className="object-cover transition-transform duration-500 hover:scale-105"
-                        unoptimized={activeVariant.image.startsWith('data:')}
-                      />
-                    </div>
-
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between gap-3">
-                        <h2 className="font-bold text-base text-deep-forest">
-                          {spotlightProduct.name}
-                        </h2>
-                        <div className="text-right shrink-0">
-                          {spotlightProduct.originalPrice && (
-                            <span className="block text-xs line-through text-ink-muted leading-none mb-0.5 tabular-nums">
-                              Rp {spotlightProduct.originalPrice.toLocaleString('id-ID')}
-                            </span>
-                          )}
-                          <span className="font-bold text-sm text-teal tabular-nums">
-                            Rp {spotlightProduct.price.toLocaleString('id-ID')}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-col gap-1.5 text-xs">
-                        <span className="text-ink-muted">
-                          Warna Tampil: <strong className="text-deep-forest">{activeVariant.name}</strong>
-                        </span>
-                        <div className="flex flex-wrap gap-0.5 -ml-2">
-                          {spotlightProduct.variants.map((v) => (
-                            <button
-                              type="button"
-                              key={v.id}
-                              onClick={() => setActiveVariantId(v.id)}
-                              className="w-11 h-11 rounded-full flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal/40"
-                              title={v.name}
-                              aria-label={`Pilih warna ${v.name}`}
-                              aria-pressed={v.id === activeVariant.id}
-                            >
-                              <span
-                                className={`w-6 h-6 rounded-full border-2 block transition-transform ${
-                                  v.id === activeVariant.id
-                                    ? 'border-deep-forest scale-110 ring-2 ring-deep-forest/20'
-                                    : 'border-border-subtle'
-                                }`}
-                                style={{ backgroundColor: v.hex }}
-                              />
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </Card>
-                </div>
-              )
             )}
           </div>
         </div>
