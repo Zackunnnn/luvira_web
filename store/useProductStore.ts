@@ -18,6 +18,8 @@ interface ProductState {
   categories: Category[];
   isLoading: boolean;
   hasFetched: boolean;
+  hasError: boolean;
+  isMock: boolean;
 
   fetchProducts: () => Promise<void>;
   
@@ -40,37 +42,71 @@ export const useProductStore = create<ProductState>()((set, get) => ({
   categories: DEFAULT_CATEGORIES,
   isLoading: true,
   hasFetched: false,
+  hasError: false,
+  isMock: false,
 
   fetchProducts: async () => {
-    set({ isLoading: true });
+    const isDev = process.env.NODE_ENV === 'development';
+    set({ isLoading: true, hasError: false });
     try {
       const res = await fetch('/api/products', { cache: 'no-store' });
       if (res.ok) {
         const json = await res.json();
-        if (json.data && Array.isArray(json.data)) {
-          const loadedProducts = json.warning ? MOCK_PRODUCTS : json.data;
+        if (json.data && Array.isArray(json.data) && !json.warning) {
+          const loadedProducts = json.data;
           set({
             products: loadedProducts,
             categories: deriveCategoriesFromProducts(loadedProducts),
+            hasError: false,
+            isMock: Boolean(json.isMock),
           });
-        } else {
+        } else if (isDev) {
           set({
             products: MOCK_PRODUCTS,
             categories: deriveCategoriesFromProducts(MOCK_PRODUCTS),
+            hasError: false,
+            isMock: true,
+          });
+        } else {
+          set({
+            products: [],
+            categories: [],
+            hasError: true,
+            isMock: false,
           });
         }
-      } else {
+      } else if (isDev) {
         set({
           products: MOCK_PRODUCTS,
           categories: deriveCategoriesFromProducts(MOCK_PRODUCTS),
+          hasError: false,
+          isMock: true,
+        });
+      } else {
+        set({
+          products: [],
+          categories: [],
+          hasError: true,
+          isMock: false,
         });
       }
     } catch (e) {
-      console.warn('Failed to fetch products from API, using default catalog', e);
-      set({
-        products: MOCK_PRODUCTS,
-        categories: deriveCategoriesFromProducts(MOCK_PRODUCTS),
-      });
+      console.warn('Failed to fetch products from API', e);
+      if (isDev) {
+        set({
+          products: MOCK_PRODUCTS,
+          categories: deriveCategoriesFromProducts(MOCK_PRODUCTS),
+          hasError: false,
+          isMock: true,
+        });
+      } else {
+        set({
+          products: [],
+          categories: [],
+          hasError: true,
+          isMock: false,
+        });
+      }
     } finally {
       set({ isLoading: false, hasFetched: true });
     }
