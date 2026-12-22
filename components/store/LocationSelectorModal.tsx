@@ -1,19 +1,12 @@
 // components/store/LocationSelectorModal.tsx
-// ============================================================================
-// Modal & Bar Pemilih Lokasi Pembeli Luvira 2.0
-// Sesuai docs/LUVIRA_2_PLAN.md Bagian 7.4 (Fase 2 Butir 4)
-// Fitur:
-// 1. Render via React Portal ke document.body (bebas dari stacking context backdrop-blur)
-// 2. Deteksi GPS Otomatis izin device (navigator.geolocation) -> /api/shipping/destinations?type=gps
-// 3. Pilihan manual provinsi dengan pencarian instan
-// 4. Tombol Batal eksplisit, backdrop click to close, dan shortcut tombol Escape
-// ============================================================================
+// Modal & Bar Pemilih Lokasi Pembeli Luvira 2.0 using Modal UI kit & Olive & Silk Botanical tokens.
 
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { createPortal } from 'react-dom';
-import { MapPin, X, ChevronRight, Check, Navigation, Loader2, AlertCircle, Search } from 'lucide-react';
+import { MapPin, ChevronRight, Check, Navigation, Loader2, AlertCircle, Search } from 'lucide-react';
+import { Modal } from '@/components/ui/Modal';
+import { Button } from '@/components/ui/Button';
 
 export interface UserLocation {
   provinceId: string;
@@ -30,7 +23,6 @@ const DEFAULT_LOCATION: UserLocation = {
 
 export const LocationSelectorBar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const [currentLocation, setCurrentLocation] = useState<UserLocation>(DEFAULT_LOCATION);
   const [provinces, setProvinces] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -39,7 +31,6 @@ export const LocationSelectorBar: React.FC = () => {
   const [gpsError, setGpsError] = useState<string | null>(null);
 
   useEffect(() => {
-    setMounted(true);
     try {
       const saved = localStorage.getItem('luvira_user_location');
       if (saved) {
@@ -49,18 +40,6 @@ export const LocationSelectorBar: React.FC = () => {
       // Abaikan jika localStorage tidak tersedia
     }
   }, []);
-
-  // Tutup modal ketika tombol Escape ditekan
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsOpen(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen]);
 
   const handleOpenModal = () => {
     setIsOpen(true);
@@ -151,119 +130,130 @@ export const LocationSelectorBar: React.FC = () => {
     return provinces.filter((p) => (p.name || '').toLowerCase().includes(q));
   }, [provinces, searchQuery]);
 
-  // Modal JSX yang akan di-portal ke document.body
-  const modalContent = isOpen && mounted ? (
-    <div
-      id="location-modal-backdrop"
-      onClick={() => setIsOpen(false)}
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in"
-    >
+  return (
+    <>
+      {/* Top Location Bar */}
       <div
-        id="location-modal-dialog"
-        onClick={(e) => e.stopPropagation()}
-        className="relative flex w-full max-w-md max-h-[90vh] flex-col rounded-3xl bg-white p-5 shadow-2xl animate-in zoom-in-95"
+        id="location-selector-bar"
+        className="flex items-center justify-between bg-soft-sand border-b border-border-subtle px-4 sm:px-6 text-xs text-ink-muted"
       >
-        {/* Header Modal */}
-        <div className="flex items-center justify-between border-b border-stone-100 pb-3">
-          <div className="flex items-center space-x-2">
-            <div className="rounded-full bg-emerald-50 p-2 text-emerald-700">
-              <MapPin className="h-4 w-4" />
+        <div className="flex items-center space-x-1.5 truncate py-1">
+          <MapPin className="h-3.5 w-3.5 text-teal shrink-0" aria-hidden="true" />
+          <span className="text-ink-muted">Dikirim ke:</span>
+          <span className="font-semibold text-ink truncate" id="selected-location-label">
+            {currentLocation.cityName ? `${currentLocation.cityName}, ` : ''}
+            {currentLocation.provinceName}
+          </span>
+        </div>
+        <button
+          type="button"
+          id="btn-open-location-modal"
+          onClick={handleOpenModal}
+          className="ml-2 min-h-[44px] inline-flex items-center gap-0.5 font-semibold text-teal hover:text-deep-forest transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal/40 rounded"
+        >
+          <span>Ubah Lokasi</span>
+          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </div>
+
+      {/* Modal via UI Kit */}
+      <Modal
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+        backdropId="location-modal-backdrop"
+        id="location-modal-dialog"
+        closeButtonId="btn-close-location-modal"
+        ariaLabel="Pilih Wilayah Pengiriman"
+        className="max-w-md"
+        title={
+          <div className="flex items-center gap-2.5">
+            <div className="rounded-lg bg-teal/10 p-2 text-teal">
+              <MapPin className="h-4 w-4" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-stone-900">
-                Pilih Wilayah Pengiriman
-              </h3>
-              <p className="text-[11px] text-stone-500">
+              <h3 className="text-sm font-bold text-ink">Pilih Wilayah Pengiriman</h3>
+              <p className="text-xs text-ink-muted">
                 Luvira Multi-Hub Routing (Depok & Yogyakarta)
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            id="btn-close-location-modal"
-            onClick={() => setIsOpen(false)}
-            className="rounded-full p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700 transition"
-            aria-label="Tutup Dialog"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        {/* Konten Scrollable */}
-        <div className="flex-1 overflow-y-auto py-3 space-y-3 pr-1">
-          {/* Tombol Deteksi Lokasi Otomatis (GPS) */}
-          <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50/60 to-emerald-100/30 p-3.5">
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex items-start gap-2.5">
-                <Navigation className="h-4 w-4 text-emerald-700 mt-0.5 shrink-0" />
-                <div>
-                  <h4 className="text-xs font-bold text-emerald-950">
-                    Deteksi Lokasi Otomatis (Izin GPS)
-                  </h4>
-                  <p className="text-[11px] text-emerald-800/80 mt-0.5 leading-relaxed">
-                    Izinkan browser membaca posisi perangkat Anda untuk estimasi ongkir & gudang terdekat tercepat.
-                  </p>
-                </div>
+        }
+      >
+        <div className="flex-1 overflow-y-auto p-5 space-y-4">
+          {/* Deteksi Lokasi Otomatis (GPS) */}
+          <div className="rounded-xl border border-teal/25 bg-status-success-bg p-3.5 space-y-2.5">
+            <div className="flex items-start gap-2.5">
+              <Navigation className="h-4 w-4 text-teal mt-0.5 shrink-0" aria-hidden="true" />
+              <div>
+                <h4 className="text-xs font-bold text-deep-forest">
+                  Deteksi Lokasi Otomatis (Izin GPS)
+                </h4>
+                <p className="text-xs text-ink-muted mt-0.5 leading-relaxed">
+                  Izinkan browser membaca posisi perangkat Anda untuk estimasi ongkir & gudang terdekat tercepat.
+                </p>
               </div>
             </div>
 
             {gpsError && (
-              <div className="mt-2.5 flex items-start gap-1.5 rounded-lg bg-rose-50 p-2 text-[11px] text-rose-700">
-                <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+              <div className="flex items-start gap-1.5 rounded-lg bg-status-error-bg border border-status-error/25 p-2.5 text-xs text-status-error">
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{gpsError}</span>
               </div>
             )}
 
-            <button
+            <Button
               type="button"
               id="btn-detect-gps-location"
               disabled={isDetectingGps}
               onClick={handleDetectGps}
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-800 px-3 py-2 text-xs font-semibold text-white shadow-xs hover:bg-emerald-900 transition disabled:opacity-60"
+              variant="primary"
+              size="md"
+              fullWidth
+              className="text-xs"
             >
               {isDetectingGps ? (
                 <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                   <span>Mendeteksi Lokasi Perangkat...</span>
                 </>
               ) : (
                 <>
-                  <Navigation className="h-3.5 w-3.5" />
+                  <Navigation className="h-4 w-4" />
                   <span>Gunakan Lokasi Perangkat Saya</span>
                 </>
               )}
-            </button>
+            </Button>
           </div>
 
           <div className="relative flex items-center justify-center my-1">
-            <div className="border-t border-stone-200 w-full" />
-            <span className="bg-white px-3 text-[10px] font-bold uppercase tracking-wider text-stone-400 absolute">
+            <div className="border-t border-border-subtle w-full" />
+            <span className="bg-surface px-3 text-[11px] font-semibold uppercase tracking-wider text-ink-muted absolute">
               Atau Pilih Provinsi Manual
             </span>
           </div>
 
           {/* Kolom Pencarian Provinsi */}
           <div className="relative">
-            <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-stone-400" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted" aria-hidden="true" />
             <input
               type="text"
               id="input-search-province"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari nama provinsi (misal: Jawa Barat, DKI)..."
-              className="w-full rounded-xl border border-stone-200 bg-stone-50/50 py-2 pl-9 pr-3 text-xs text-stone-800 placeholder-stone-400 focus:border-emerald-600 focus:bg-white focus:outline-hidden"
+              className="w-full min-h-[44px] rounded-lg border border-border-subtle bg-warm-cream py-2.5 pl-10 pr-3 text-xs sm:text-sm text-ink placeholder:text-ink-muted/60 focus:border-teal focus:bg-surface focus:outline-none focus:ring-2 focus:ring-teal/25"
             />
           </div>
 
           {/* Daftar Provinsi */}
           <div className="max-h-52 space-y-1 overflow-y-auto pr-1">
             {loading ? (
-              <div className="py-8 text-center text-xs text-stone-400 flex flex-col items-center gap-2">
-                <Loader2 className="h-4 w-4 animate-spin text-emerald-700" />
+              <div className="py-8 text-center text-xs text-ink-muted flex flex-col items-center gap-2">
+                <Loader2 className="h-4 w-4 animate-spin text-teal" />
                 <span>Memuat data wilayah...</span>
               </div>
             ) : filteredProvinces.length === 0 ? (
-              <div className="py-6 text-center text-xs text-stone-400">
+              <div className="py-6 text-center text-xs text-ink-muted">
                 Tidak ada provinsi yang cocok dengan &quot;{searchQuery}&quot;
               </div>
             ) : (
@@ -274,14 +264,14 @@ export const LocationSelectorBar: React.FC = () => {
                     type="button"
                     key={p.id}
                     onClick={() => handleSelectProvince(p)}
-                    className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs transition ${
+                    className={`flex w-full min-h-[44px] items-center justify-between rounded-lg px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-emerald-50 text-emerald-900 font-bold border border-emerald-200/60'
-                        : 'text-stone-700 hover:bg-stone-50'
+                        ? 'bg-status-success-bg text-deep-forest font-bold border border-teal/30'
+                        : 'text-ink hover:bg-soft-sand border border-transparent'
                     }`}
                   >
                     <span>{p.name}</span>
-                    {isSelected && <Check className="h-3.5 w-3.5 text-emerald-700" />}
+                    {isSelected && <Check className="h-4 w-4 text-teal shrink-0" />}
                   </button>
                 );
               })
@@ -289,48 +279,20 @@ export const LocationSelectorBar: React.FC = () => {
           </div>
         </div>
 
-        {/* Footer Modal: Tombol Batal */}
-        <div className="border-t border-stone-100 pt-3">
-          <button
+        <div className="border-t border-border-subtle px-5 py-3.5 bg-warm-cream shrink-0">
+          <Button
             type="button"
             id="btn-cancel-location-modal"
+            variant="outline"
+            size="md"
+            fullWidth
             onClick={() => setIsOpen(false)}
-            className="w-full rounded-xl border border-stone-200 py-2.5 text-xs font-semibold text-stone-600 hover:bg-stone-50 transition"
+            className="text-xs border-border-subtle"
           >
             Batal / Tutup
-          </button>
+          </Button>
         </div>
-      </div>
-    </div>
-  ) : null;
-
-  return (
-    <>
-      {/* Top Location Bar */}
-      <div
-        id="location-selector-bar"
-        className="flex items-center justify-between bg-stone-100 px-4 py-1.5 text-xs text-stone-600 sm:px-6"
-      >
-        <div className="flex items-center space-x-1.5 truncate">
-          <MapPin className="h-3.5 w-3.5 text-emerald-700 flex-shrink-0" />
-          <span className="text-stone-500">Dikirim ke:</span>
-          <span className="font-semibold text-stone-900 truncate" id="selected-location-label">
-            {currentLocation.cityName ? `${currentLocation.cityName}, ` : ''}{currentLocation.provinceName}
-          </span>
-        </div>
-        <button
-          type="button"
-          id="btn-open-location-modal"
-          onClick={handleOpenModal}
-          className="ml-2 flex items-center font-semibold text-emerald-700 hover:text-emerald-800 transition cursor-pointer"
-        >
-          <span>Ubah Lokasi</span>
-          <ChevronRight className="h-3.5 w-3.5" />
-        </button>
-      </div>
-
-      {/* Render via Portal ke document.body agar tidak terpotong backdrop-blur header */}
-      {mounted && typeof document !== 'undefined' && modalContent && createPortal(modalContent, document.body)}
+      </Modal>
     </>
   );
 };
