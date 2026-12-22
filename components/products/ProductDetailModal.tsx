@@ -11,7 +11,6 @@ import { Modal } from '@/components/ui/Modal';
 import { useToastStore } from '@/components/ui/Toast';
 import { resolveSockImage, handleSockImageError } from '@/lib/products/sock-images';
 import {
-  Star,
   Plus,
   Minus,
   Check,
@@ -22,7 +21,6 @@ import {
   ShoppingBag,
   ChevronDown,
   ChevronUp,
-  CheckCircle2,
   AlertCircle,
   Layers,
 } from 'lucide-react';
@@ -61,19 +59,6 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
       setActiveAccordion('features');
     }
   }, [product, initialVariantId, isOpen]);
-
-  // Preload all variant images for this product into browser cache
-  useEffect(() => {
-    if (typeof window !== 'undefined' && product?.variants) {
-      product.variants.forEach((v) => {
-        const src = resolveSockImage(v.image, v.name, v.hex, product?.model);
-        if (src && !src.startsWith('data:')) {
-          const img = new window.Image();
-          img.src = src;
-        }
-      });
-    }
-  }, [product]);
 
   if (!isOpen || !product || !selectedVariant) return null;
 
@@ -139,6 +124,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               <img
                 src={resolveSockImage(selectedVariant.image, selectedVariant.name, selectedVariant.hex, product.model)}
                 alt={`${product.name} - ${selectedVariant.name}`}
+                loading="lazy"
+                decoding="async"
                 className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                 onError={(e) => handleSockImageError(e, selectedVariant.hex, product.model)}
               />
@@ -150,24 +137,19 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 )}
               </div>
 
-              <div className="absolute bottom-3 right-3 z-10">
-                {!isOutOfStock ? (
-                  <div className="flex flex-col items-end gap-1.5">
-                    {isLowStock && (
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold bg-status-warning text-warm-cream px-2.5 py-1 rounded-full">
-                        <AlertCircle className="w-3.5 h-3.5" /> Sisa {variantStock} pcs
-                      </span>
-                    )}
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold bg-surface text-teal px-2.5 py-1 rounded-full border border-teal/25">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Ready Stock
+              {(isOutOfStock || isLowStock) && (
+                <div className="absolute bottom-3 right-3 z-10">
+                  {isOutOfStock ? (
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold bg-dusty-rose text-deep-forest px-2.5 py-1 rounded-full">
+                      <AlertCircle className="w-3.5 h-3.5" /> Stok Habis
                     </span>
-                  </div>
-                ) : (
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold bg-dusty-rose text-deep-forest px-2.5 py-1 rounded-full">
-                    <AlertCircle className="w-3.5 h-3.5" /> Stok Habis
-                  </span>
-                )}
-              </div>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold bg-status-warning text-warm-cream px-2.5 py-1 rounded-full">
+                      <AlertCircle className="w-3.5 h-3.5" /> Sisa {variantStock} pcs
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Color Swatch Interactive Picker */}
@@ -221,11 +203,6 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 <Badge variant="secondary" className="uppercase tracking-wider">
                   Model: {product.model}
                 </Badge>
-                <div className="flex items-center gap-1 text-xs text-ink-muted">
-                  <Star className="w-3.5 h-3.5 fill-dusty-rose text-dusty-rose" />
-                  <span className="font-bold text-ink">{product.rating}</span>
-                  <span>({product.reviewsCount} Ulasan)</span>
-                </div>
               </div>
 
               <h3 className="text-xl sm:text-2xl font-bold text-deep-forest tracking-tight">
@@ -251,7 +228,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             <div className="grid grid-cols-2 gap-2.5 pt-1">
               <div className="p-3 bg-warm-cream rounded-lg border border-border-subtle flex items-center gap-2 text-xs font-semibold text-deep-forest">
                 <ShieldCheck className="w-4 h-4 text-teal shrink-0" />
-                <span>Garansi Anti-Meral</span>
+                <span>Garansi Anti-Melar</span>
               </div>
               <div className="p-3 bg-warm-cream rounded-lg border border-border-subtle flex items-center gap-2 text-xs font-semibold text-deep-forest">
                 <Heart className="w-4 h-4 text-olive shrink-0" />

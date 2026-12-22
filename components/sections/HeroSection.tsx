@@ -30,6 +30,10 @@ export const HeroSection: React.FC = () => {
   }, []);
 
   const heroCopy = mounted ? content.hero : DEFAULT_SITE_CONTENT.hero;
+  const announcementText = (heroCopy.announcement || '').replace(/anti-meral/gi, 'Anti-Melar');
+  const trustBadge1Text = (heroCopy.trustBadge1 || '').replace(/anti-meral/gi, 'Anti-Melar');
+  const showTrustBadge2 =
+    Boolean(heroCopy.trustBadge2) && !/10\.000/i.test(heroCopy.trustBadge2);
 
   const isSpotlightLoading = !mounted || isLoading || !hasFetched;
   const spotlightProduct = !isSpotlightLoading && products.length > 0 ? products[0] : null;
@@ -52,7 +56,7 @@ export const HeroSection: React.FC = () => {
       <header className="w-full bg-warm-cream border-b border-border-subtle sticky top-0 z-30">
         {/* Announcement strip */}
         <div className="bg-deep-forest text-warm-cream text-center text-xs py-1.5 px-4 font-medium tracking-wide">
-          <span>{heroCopy.announcement}</span>
+          <span>{announcementText}</span>
         </div>
 
         {/* Location Selector Strip */}
@@ -61,7 +65,7 @@ export const HeroSection: React.FC = () => {
         {/* Main Navigation Bar */}
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-2 flex items-center justify-between gap-2">
           <div className="flex items-center">
-            <BrandLogo size="md" theme="light" />
+            <BrandLogo size="md" theme="light" priority />
           </div>
 
           {/* Desktop Quick Nav Links */}
@@ -163,9 +167,9 @@ export const HeroSection: React.FC = () => {
                 <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-ink-muted justify-center sm:justify-start">
                   <span className="flex items-center gap-1.5">
                     <ShieldCheck className="w-4 h-4 text-teal shrink-0" />
-                    <span>{heroCopy.trustBadge1}</span>
+                    <span>{trustBadge1Text}</span>
                   </span>
-                  {heroCopy.trustBadge2 && (
+                  {showTrustBadge2 && (
                     <span className="flex items-center gap-1.5">
                       <Heart className="w-4 h-4 text-olive shrink-0" />
                       <span>{heroCopy.trustBadge2}</span>
@@ -212,8 +216,11 @@ export const HeroSection: React.FC = () => {
                         src={activeVariant.image}
                         alt={spotlightProduct.name}
                         fill
+                        priority
+                        fetchPriority="high"
+                        sizes="(max-width: 1024px) 100vw, 40vw"
                         className="object-cover transition-transform duration-500 hover:scale-105"
-                        unoptimized
+                        unoptimized={activeVariant.image.startsWith('data:')}
                       />
                     </div>
 

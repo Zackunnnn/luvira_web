@@ -92,6 +92,8 @@ export const CartDrawer: React.FC = () => {
                     item.product.model
                   )}
                   alt={item.product.name}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                   onError={(e) => handleSockImageError(e, item.selectedVariant.hex, item.product.model)}
                 />

@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useToastStore } from '@/components/ui/Toast';
-import { Star, Plus, Check, Eye, AlertCircle } from 'lucide-react';
+import { Plus, Check, Eye, AlertCircle } from 'lucide-react';
 import { useCartStore } from '@/store/useCartStore';
 import { ProductDetailModal } from './ProductDetailModal';
 import { resolveSockImage, handleSockImageError } from '@/lib/products/sock-images';
@@ -34,19 +34,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
       }
     }
   }, [product.variants, selectedVariant]);
-
-  // Preload all variant images for instant zero-delay switching
-  useEffect(() => {
-    if (typeof window !== 'undefined' && product?.variants) {
-      product.variants.forEach((v) => {
-        const src = resolveSockImage(v.image, v.name, v.hex, product.model);
-        if (src && !src.startsWith('data:')) {
-          const img = new window.Image();
-          img.src = src;
-        }
-      });
-    }
-  }, [product]);
 
   const variantStock = typeof selectedVariant?.stock === 'number' ? selectedVariant.stock : 50;
   const isOutOfStock = variantStock <= 0;
@@ -91,6 +78,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             <img
               src={imageSrc}
               alt={`${product.name} - ${selectedVariant.name}`}
+              loading="lazy"
+              decoding="async"
               className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
               onError={(e) => handleSockImageError(e, selectedVariant.hex, product.model)}
             />
@@ -130,12 +119,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           </div>
 
           <div className="p-4 sm:p-5 space-y-2.5">
-            <div className="flex items-center justify-between text-xs text-ink-muted">
-              <div className="flex items-center gap-1">
-                <Star className="w-3.5 h-3.5 fill-dusty-rose text-dusty-rose" />
-                <span className="font-bold text-ink">{product.rating}</span>
-                <span>({product.reviewsCount})</span>
-              </div>
+            <div className="flex items-center justify-end text-xs text-ink-muted">
               <button
                 type="button"
                 onClick={() => setShowModal(true)}

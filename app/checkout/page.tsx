@@ -770,6 +770,7 @@ export default function CheckoutPage() {
                         alt={item.product.name}
                         className="h-full w-full object-cover"
                         loading="lazy"
+                        decoding="async"
                       />
                     </div>
                     <div className="min-w-0 flex-1">
