@@ -1,21 +1,17 @@
-'use client';
-
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { HeartHandshake, Feather, Gem, Sun } from 'lucide-react';
-import { useContentStore } from '@/store/useContentStore';
 import { DEFAULT_SITE_CONTENT } from '@/data/defaultContent';
+import type { AboutContent } from '@/types/content';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 
-export const AboutLuvira: React.FC = () => {
-  const { content } = useContentStore();
-  const [mounted, setMounted] = useState(false);
+interface AboutLuviraProps {
+  aboutCopy?: AboutContent;
+}
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const aboutCopy = mounted ? content.about : DEFAULT_SITE_CONTENT.about;
+export const AboutLuvira: React.FC<AboutLuviraProps> = ({
+  aboutCopy = DEFAULT_SITE_CONTENT.about,
+}) => {
 
   const PILLARS_CONFIG = [
     {

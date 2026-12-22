@@ -2,27 +2,26 @@
 
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { useCartStore } from '@/store/useCartStore';
-import { useContentStore } from '@/store/useContentStore';
 import { DEFAULT_SITE_CONTENT } from '@/data/defaultContent';
+import type { MicrocopyContent } from '@/types/content';
 import { X, Trash2, Plus, Minus, ShoppingBag, ArrowRight, Truck } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/Button';
 import { Drawer } from '@/components/ui/Drawer';
 import { resolveSockImage, handleSockImageError } from '@/lib/products/sock-images';
 
-export const CartDrawer: React.FC = () => {
+interface CartDrawerProps {
+  microcopy?: MicrocopyContent;
+}
+
+export const CartDrawer: React.FC<CartDrawerProps> = ({
+  microcopy = DEFAULT_SITE_CONTENT.microcopy,
+}) => {
   const { items, isOpen, closeCart, updateQuantity, removeItem, getTotalPrice, getTotalItems } =
     useCartStore();
 
-  const { content } = useContentStore();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const microcopy = mounted ? content.microcopy : DEFAULT_SITE_CONTENT.microcopy;
   const totalPrice = getTotalPrice();
   const totalItems = getTotalItems();
 

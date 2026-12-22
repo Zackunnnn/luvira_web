@@ -1,11 +1,12 @@
 import React from 'react';
-import { FilterCategory } from '@/types/product';
+import { Category, FilterCategory } from '@/types/product';
 import { Sparkles, Layers, ShieldCheck, Flame, Tag, Folder } from 'lucide-react';
-import { useProductStore } from '@/store/useProductStore';
+import { DEFAULT_CATEGORIES } from '@/lib/catalog/categories';
 
 interface ProductFilterProps {
   activeFilter: FilterCategory;
   onFilterChange: (filter: FilterCategory) => void;
+  categories?: Category[];
 }
 
 const ICON_MAP: Record<string, React.ElementType> = {
@@ -20,9 +21,8 @@ const ICON_MAP: Record<string, React.ElementType> = {
 export const ProductFilter: React.FC<ProductFilterProps> = ({
   activeFilter,
   onFilterChange,
+  categories = DEFAULT_CATEGORIES,
 }) => {
-  const { categories } = useProductStore();
-
   const allCategories = [
     { id: 'all' as FilterCategory, label: 'Semua Koleksi', iconName: 'Flame' },
     ...categories,
