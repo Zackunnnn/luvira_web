@@ -13,6 +13,12 @@ import { useRouter } from 'next/navigation';
 import { useCartStore } from '@/store/useCartStore';
 import { CascadingAddressCombobox, AddressDestination } from '@/components/checkout/CascadingAddressCombobox';
 import BankAccountSelector from '@/components/checkout/BankAccountSelector';
+import { BrandLogo } from '@/components/ui/BrandLogo';
+import { Card } from '@/components/ui/Card';
+import { Input } from '@/components/ui/Input';
+import { Button, buttonVariants } from '@/components/ui/Button';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { useToastStore } from '@/components/ui/Toast';
 import {
   ArrowLeft,
   ShieldCheck,
@@ -43,6 +49,7 @@ declare global {
 export default function CheckoutPage() {
   const router = useRouter();
   const { items, getTotalPrice, getTotalItems, clearCart } = useCartStore();
+  const showToast = useToastStore((s) => s.showToast);
 
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
@@ -268,6 +275,10 @@ export default function CheckoutPage() {
       const data = await res.json();
       if (res.ok && data.success) {
         setPromoData(data.data);
+        showToast({
+          message: `Kode promo ${data.data.code} berhasil diterapkan`,
+          variant: 'success',
+        });
       } else {
         setPromoError(data.error || 'Kode promo tidak valid.');
         setPromoData(null);
@@ -435,47 +446,45 @@ export default function CheckoutPage() {
 
   if (!mounted) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-stone-50">
-        <Loader2 className="h-8 w-8 animate-spin text-emerald-800" />
+      <div className="flex min-h-screen items-center justify-center bg-warm-cream">
+        <Loader2 className="h-8 w-8 animate-spin text-deep-forest" />
       </div>
     );
   }
 
   if (cartItems.length === 0) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-stone-50 px-4 text-center">
-        <ShoppingBag className="h-16 w-16 text-stone-300" />
-        <h2 className="mt-4 text-lg font-bold text-stone-900">Keranjang Belanja Kosong</h2>
-        <p className="mt-1 text-sm text-stone-500">
+      <main className="flex min-h-screen flex-col items-center justify-center bg-warm-cream px-4 text-center">
+        <ShoppingBag className="h-16 w-16 text-border-subtle" />
+        <h1 className="mt-4 text-lg font-bold text-deep-forest">Keranjang Belanja Kosong</h1>
+        <p className="mt-1 text-sm text-ink-muted">
           Yuk lihat koleksi kaus kaki muslimah Luvira yang nyaman dan syar&apos;i.
         </p>
         <Link
           href="/"
-          className="mt-5 inline-flex items-center rounded-xl bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-900"
+          className={buttonVariants({ variant: 'primary', size: 'md', className: 'mt-5 text-sm' })}
         >
           Lihat Katalog
         </Link>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="min-h-screen bg-stone-50 text-stone-800 pb-28 sm:pb-12">
+    <div className="min-h-screen bg-warm-cream text-ink pb-28 sm:pb-12">
       {/* Header Top Nav */}
-      <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
+      <header className="sticky top-0 z-40 border-b border-border-subtle bg-warm-cream">
+        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-2 sm:px-6">
           <Link
             href="/"
-            className="flex items-center space-x-1.5 text-xs font-medium text-stone-600 hover:text-stone-900"
+            className="min-h-[44px] flex items-center space-x-1.5 text-xs font-semibold text-ink-muted hover:text-deep-forest transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Kembali ke Toko</span>
           </Link>
-          <div className="text-center font-serif text-lg font-bold tracking-wider text-stone-900">
-            LUVIRA
-          </div>
-          <div className="flex items-center space-x-1 text-xs text-stone-500">
-            <ShieldCheck className="h-4 w-4 text-emerald-700" />
+          <BrandLogo size="sm" theme="light" priority />
+          <div className="flex items-center space-x-1 text-xs font-medium text-ink-muted">
+            <ShieldCheck className="h-4 w-4 text-teal" />
             <span className="hidden sm:inline">Checkout Aman</span>
           </div>
         </div>
@@ -486,36 +495,29 @@ export default function CheckoutPage() {
           {/* KOLOM KIRI: FORM DATA, ALAMAT, ONGKIR, PEMBAYARAN */}
           <div className="space-y-6 lg:col-span-7">
             {/* 1. DATA PEMESAN */}
-            <section className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
-              <h2 className="mb-3 flex items-center space-x-2 text-sm font-semibold text-stone-900 sm:text-base">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-800 text-xs text-white">
+            <Card className="p-4 sm:p-5">
+              <h1 className="mb-3 flex items-center space-x-2 text-sm font-bold text-deep-forest sm:text-base">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-deep-forest text-xs text-warm-cream">
                   1
                 </span>
                 <span>Data Pemesan</span>
-              </h2>
+              </h1>
 
               <div className="space-y-3">
-                <div>
-                  <label htmlFor="customer-name" className="mb-1 block text-xs font-medium text-stone-700">
-                    Nama Lengkap *
-                  </label>
-                  <input
-                    id="customer-name"
-                    type="text"
-                    required
-                    value={customerName}
-                    onChange={(e) => setCustomerName(e.target.value)}
-                    placeholder="Contoh: Fatimah Az-Zahra"
-                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
-                  />
-                </div>
+                <Input
+                  id="customer-name"
+                  label="Nama Lengkap *"
+                  type="text"
+                  required
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder="Contoh: Fatimah Az-Zahra"
+                />
 
                 <div>
-                  <label htmlFor="customer-phone" className="mb-1 block text-xs font-medium text-stone-700">
-                    Nomor WhatsApp *
-                  </label>
-                  <input
+                  <Input
                     id="customer-phone"
+                    label="Nomor WhatsApp *"
                     type="tel"
                     required
                     value={customerPhone}
@@ -524,41 +526,35 @@ export default function CheckoutPage() {
                       setPhoneError(null);
                     }}
                     placeholder="081234567890"
-                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                    error={phoneError || undefined}
                   />
-                  <p className="mt-1 text-[11px] text-stone-500">
+                  <p className="mt-1.5 text-xs text-ink-muted">
                     Notifikasi pesanan dan konfirmasi akan dikirim ke nomor ini.
                   </p>
-                  <label className="mt-2.5 flex items-start gap-2.5 cursor-pointer select-none">
+                  <label className="mt-2 min-h-[44px] flex items-center gap-2.5 cursor-pointer select-none">
                     <input
                       type="checkbox"
                       id="wa-consent-checkbox"
                       checked={waConsent}
                       onChange={(e) => setWaConsent(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 rounded border-stone-300 text-emerald-600 focus:ring-emerald-500"
+                      className="h-4 w-4 rounded border-border-subtle accent-deep-forest focus:ring-teal"
                     />
-                    <span className="text-xs text-stone-700">
+                    <span className="text-xs text-ink">
                       Kirim update pesanan lewat WhatsApp
                     </span>
                   </label>
-                  {phoneError && <p className="mt-1 text-xs text-rose-600">{phoneError}</p>}
                 </div>
 
-                <div>
-                  <label htmlFor="customer-email" className="mb-1 block text-xs font-medium text-stone-700">
-                    Alamat Email (Opsional)
-                  </label>
-                  <input
-                    id="customer-email"
-                    type="email"
-                    value={customerEmail}
-                    onChange={(e) => setCustomerEmail(e.target.value)}
-                    placeholder="email@contoh.com"
-                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
-                  />
-                </div>
+                <Input
+                  id="customer-email"
+                  label="Alamat Email (Opsional)"
+                  type="email"
+                  value={customerEmail}
+                  onChange={(e) => setCustomerEmail(e.target.value)}
+                  placeholder="email@contoh.com"
+                />
               </div>
-            </section>
+            </Card>
 
             {/* 2. ALAMAT PENGIRIMAN CASCADING & QUICK SEARCH */}
             <section>
@@ -573,21 +569,21 @@ export default function CheckoutPage() {
             </section>
 
             {/* 3. PENGIRIMAN & RAJAONGKIR */}
-            <section className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
-              <div className="flex items-center justify-between border-b border-stone-100 pb-3">
+            <Card className="p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
                 <div className="flex items-center space-x-2">
-                  <Truck className="h-5 w-5 text-emerald-700" />
-                  <h3 className="text-sm font-semibold text-stone-900 sm:text-base">
+                  <Truck className="h-5 w-5 text-teal" />
+                  <h2 className="text-sm font-bold text-deep-forest sm:text-base">
                     Metode Pengiriman
-                  </h3>
+                  </h2>
                 </div>
                 {handlingRegionInfo && (
                   <span
                     id="badge-handling-region"
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                       handlingRegionInfo.isFallback
-                        ? 'bg-amber-100 text-amber-900'
-                        : 'bg-emerald-100 text-emerald-900'
+                        ? 'bg-status-warning-bg text-status-warning border border-status-warning/25'
+                        : 'bg-status-success-bg text-teal border border-teal/25'
                     }`}
                   >
                     Dikirim dari: {handlingRegionInfo.name}
@@ -597,15 +593,15 @@ export default function CheckoutPage() {
               </div>
 
               {handlingRegionInfo?.isFallback && (
-                <div className="mt-2 rounded-lg bg-amber-50 p-2.5 text-xs text-amber-800 border border-amber-200">
-                  <p className="font-medium">Catatan Distribusi:</p>
+                <div className="mt-2.5 rounded-lg bg-status-warning-bg p-3 text-xs text-status-warning border border-status-warning/25">
+                  <p className="font-semibold">Catatan Distribusi:</p>
                   <p>{handlingRegionInfo.reason || 'Stok dialihkan ke Gudang Pusat.'}</p>
                 </div>
               )}
 
               {/* Informative Tip: Standar Ekspedisi 1 kg */}
-              <div className="mt-2.5 flex items-start space-x-2 rounded-lg bg-emerald-50/70 p-2.5 text-[11px] text-emerald-900 border border-emerald-100">
-                <Info className="h-4 w-4 text-emerald-700 shrink-0 mt-0.5" />
+              <div className="mt-3 flex items-start space-x-2 rounded-lg bg-soft-sand p-3 text-xs text-deep-forest border border-border-subtle">
+                <Info className="h-4 w-4 text-teal shrink-0 mt-0.5" />
                 <span>
                   <strong className="font-semibold">Hemat Ongkir:</strong> Ekspedisi mengenakan tarif minimal 1 kg (muat hingga 25-28 pasang kaus kaki). Tambah belanjaan, ongkos kirim tidak naik!
                 </span>
@@ -613,67 +609,40 @@ export default function CheckoutPage() {
 
               <div className="mt-3 space-y-2">
                 {!destination.provinceName ? (
-                  <p className="text-xs text-stone-500 italic">
+                  <p className="text-xs text-ink-muted italic">
                     Silakan pilih provinsi dan kota tujuan di atas untuk melihat pilihan ongkos kirim.
                   </p>
                 ) : (!destination.cityName && !destination.cityId) ? (
-                  <p className="text-xs text-stone-500 italic">
+                  <p className="text-xs text-ink-muted italic">
                     Silakan tentukan kota/kabupaten tujuan untuk menghitung ongkos kirim.
                   </p>
                 ) : isLoadingShipping ? (
                   <div className="space-y-2 py-1">
-                    <div className="flex items-center space-x-2 text-xs text-stone-500 mb-2">
-                      <Loader2 className="h-4 w-4 animate-spin text-emerald-700 shrink-0" />
+                    <div className="flex items-center space-x-2 text-xs text-ink-muted mb-2">
+                      <Loader2 className="h-4 w-4 animate-spin text-teal shrink-0" />
                       <span>Menghitung ongkir terbaik dari RajaOngkir...</span>
                     </div>
-                    <div className="h-14 rounded-xl bg-stone-100 animate-pulse border border-stone-200/60" />
-                    <div className="h-14 rounded-xl bg-stone-100 animate-pulse border border-stone-200/60" />
+                    <Skeleton className="h-14 w-full" />
+                    <Skeleton className="h-14 w-full" />
                   </div>
                 ) : shippingError ? (
-                  <div className="rounded-lg bg-rose-50 p-3 text-xs text-rose-800 border border-rose-200">
+                  <div className="rounded-lg bg-status-error-bg p-3 text-xs text-status-error border border-status-error/25">
                     <p className="font-semibold">{shippingError}</p>
-                    <p className="mt-0.5 text-rose-600">
+                    <p className="mt-0.5">
                       Anda tetap dapat mencoba memilih atau melanjutkan pesanan.
                     </p>
                   </div>
                 ) : (
                   shippingRates.map((rate, idx) => {
                     const isSelected = selectedRate?.courier === rate.courier && selectedRate?.service === rate.service;
-                    const courierUpper = (rate.courier || '').toUpperCase();
-                    const courierColor =
-                      courierUpper === 'JNT'
-                        ? 'bg-red-50 text-red-700 border-red-200'
-                        : courierUpper === 'JNE'
-                        ? 'bg-blue-50 text-blue-700 border-blue-200'
-                        : courierUpper === 'SICEPAT'
-                        ? 'bg-orange-50 text-orange-700 border-orange-200'
-                        : courierUpper === 'ANTERAJA'
-                        ? 'bg-purple-50 text-purple-700 border-purple-200'
-                        : courierUpper === 'POS'
-                        ? 'bg-amber-50 text-amber-800 border-amber-200'
-                        : courierUpper === 'TIKI'
-                        ? 'bg-cyan-50 text-cyan-800 border-cyan-200'
-                        : courierUpper === 'LION'
-                        ? 'bg-rose-50 text-rose-700 border-rose-200'
-                        : courierUpper === 'WAHANA'
-                        ? 'bg-yellow-50 text-yellow-800 border-yellow-200'
-                        : courierUpper === 'IDE' || courierUpper === 'IDEXPRESS'
-                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                        : courierUpper === 'SAP'
-                        ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
-                        : courierUpper === 'NINJA'
-                        ? 'bg-red-50 text-red-800 border-red-300'
-                        : courierUpper === 'SPX'
-                        ? 'bg-orange-50 text-orange-800 border-orange-300'
-                        : 'bg-stone-50 text-stone-700 border-stone-200';
 
                     return (
                       <label
                         key={`${rate.courier}-${rate.service}-${idx}`}
-                        className={`flex cursor-pointer items-center justify-between rounded-xl border p-3 transition ${
+                        className={`flex cursor-pointer items-center justify-between rounded-xl border p-3.5 transition-colors ${
                           isSelected
-                            ? 'border-emerald-700 bg-emerald-50/40 ring-1 ring-emerald-700'
-                            : 'border-stone-200 hover:border-stone-300'
+                            ? 'border-deep-forest bg-soft-sand ring-1 ring-deep-forest'
+                            : 'border-border-subtle bg-surface hover:border-olive/50'
                         }`}
                       >
                         <div className="flex items-center space-x-3">
@@ -682,23 +651,23 @@ export default function CheckoutPage() {
                             name="shippingRate"
                             checked={isSelected}
                             onChange={() => setSelectedRate(rate)}
-                            className="h-4 w-4 text-emerald-700 focus:ring-emerald-600"
+                            className="h-4 w-4 accent-deep-forest focus:ring-teal"
                           />
                           <div>
-                            <div className="flex items-center space-x-1.5">
-                              <span className={`rounded px-1.5 py-0.2 text-[10px] font-bold border ${courierColor}`}>
+                            <div className="flex items-center space-x-2">
+                              <span className="rounded px-2 py-0.5 text-[11px] font-bold border bg-soft-sand text-deep-forest border-border-subtle">
                                 {rate.courier}
                               </span>
-                              <p className="text-xs font-bold text-stone-900">
+                              <p className="text-xs font-bold text-deep-forest">
                                 {rate.service}
                               </p>
                             </div>
-                            <p className="text-[11px] text-stone-500 mt-0.5">
+                            <p className="text-xs text-ink-muted mt-0.5">
                               {rate.description} • Estimasi: {rate.etd}
                             </p>
                           </div>
                         </div>
-                        <span className="text-xs font-semibold text-stone-900">
+                        <span className="text-xs font-bold text-deep-forest tabular-nums shrink-0 ml-2">
                           {isFreeShipping ? 'GRATIS' : `Rp ${rate.cost.toLocaleString('id-ID')}`}
                         </span>
                       </label>
@@ -706,24 +675,24 @@ export default function CheckoutPage() {
                   })
                 )}
               </div>
-            </section>
+            </Card>
 
             {/* 4. METODE PEMBAYARAN */}
-            <section className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
-              <div className="flex items-center space-x-2 border-b border-stone-100 pb-3">
-                <CreditCard className="h-5 w-5 text-emerald-700" />
-                <h3 className="text-sm font-semibold text-stone-900 sm:text-base">
+            <Card className="p-4 sm:p-5">
+              <div className="flex items-center space-x-2 border-b border-border-subtle pb-3">
+                <CreditCard className="h-5 w-5 text-teal" />
+                <h2 className="text-sm font-bold text-deep-forest sm:text-base">
                   Metode Pembayaran
-                </h3>
+                </h2>
               </div>
 
               <div className="mt-3 space-y-3">
                 {/* Midtrans Snap - Recommended */}
                 <label
-                  className={`relative flex cursor-pointer items-start space-x-3 rounded-2xl border p-4 transition-all ${
+                  className={`relative flex cursor-pointer items-start space-x-3 rounded-xl border p-4 transition-colors ${
                     paymentMethod === 'MIDTRANS_SNAP'
-                      ? 'border-emerald-600 bg-emerald-50/60 shadow-xs ring-2 ring-emerald-600/20'
-                      : 'border-stone-200 bg-white hover:border-emerald-300 hover:bg-stone-50/50'
+                      ? 'border-deep-forest bg-status-success-bg ring-1 ring-deep-forest'
+                      : 'border-border-subtle bg-surface hover:border-olive/50'
                   }`}
                 >
                   <input
@@ -732,23 +701,23 @@ export default function CheckoutPage() {
                     value="MIDTRANS_SNAP"
                     checked={paymentMethod === 'MIDTRANS_SNAP'}
                     onChange={() => setPaymentMethod('MIDTRANS_SNAP')}
-                    className="mt-1 h-4 w-4 text-emerald-700 focus:ring-emerald-600 accent-emerald-700"
+                    className="mt-1 h-4 w-4 accent-deep-forest focus:ring-teal"
                   />
                   <div className="flex-1">
                     <div className="flex items-center flex-wrap gap-2">
-                      <p className="text-xs font-extrabold text-stone-900">
+                      <p className="text-xs font-bold text-deep-forest">
                         Pembayaran Otomatis (Midtrans)
                       </p>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-800 border border-emerald-300/60 shadow-2xs">
-                        <Zap className="h-2.5 w-2.5 text-emerald-700 fill-emerald-700" />
+                      <span className="inline-flex items-center gap-1 rounded-full bg-teal/15 px-2.5 py-0.5 text-[11px] font-bold text-teal border border-teal/25">
+                        <Zap className="h-3 w-3 text-teal fill-teal" />
                         Direkomendasikan • Konfirmasi Instan
                       </span>
                     </div>
-                    <p className="mt-1 text-[11px] leading-relaxed text-stone-600">
+                    <p className="mt-1 text-xs leading-relaxed text-ink-muted">
                       Virtual Account (BCA, Mandiri, BRI, BNI, Permata), QRIS (Semua m-Banking & E-Wallet), dan Kartu.
                     </p>
-                    <div className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                    <div className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-teal">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-teal shrink-0" />
                       <span>Otomatis lunas detik itu juga, tanpa perlu unggah atau verifikasi struk transfer.</span>
                     </div>
                   </div>
@@ -756,10 +725,10 @@ export default function CheckoutPage() {
 
                 {/* Manual Transfer */}
                 <label
-                  className={`flex cursor-pointer items-start space-x-3 rounded-2xl border p-4 transition-all ${
+                  className={`flex cursor-pointer items-start space-x-3 rounded-xl border p-4 transition-colors ${
                     paymentMethod === 'MANUAL_TRANSFER'
-                      ? 'border-stone-600 bg-stone-50 shadow-xs ring-2 ring-stone-600/20'
-                      : 'border-stone-200 bg-white hover:border-stone-300 hover:bg-stone-50/50'
+                      ? 'border-deep-forest bg-soft-sand ring-1 ring-deep-forest'
+                      : 'border-border-subtle bg-surface hover:border-olive/50'
                   }`}
                 >
                   <input
@@ -768,13 +737,13 @@ export default function CheckoutPage() {
                     value="MANUAL_TRANSFER"
                     checked={paymentMethod === 'MANUAL_TRANSFER'}
                     onChange={() => setPaymentMethod('MANUAL_TRANSFER')}
-                    className="mt-1 h-4 w-4 text-stone-700 focus:ring-stone-600 accent-stone-700"
+                    className="mt-1 h-4 w-4 accent-deep-forest focus:ring-teal"
                   />
                   <div className="flex-1">
-                    <p className="text-xs font-bold text-stone-800">
+                    <p className="text-xs font-bold text-deep-forest">
                       Transfer Bank Manual (BSI / Jago Syariah)
                     </p>
-                    <p className="mt-0.5 text-[11px] leading-relaxed text-stone-500">
+                    <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
                       Transfer langsung ke rekening toko. Wajib mengunggah foto struk bukti transfer dan menunggu verifikasi admin.
                     </p>
                   </div>
@@ -782,21 +751,20 @@ export default function CheckoutPage() {
 
                 {paymentMethod === 'MANUAL_TRANSFER' && <BankAccountSelector />}
               </div>
-            </section>
+            </Card>
           </div>
 
           {/* KOLOM KANAN: RINGKASAN ITEM, KUPON PROMO, TOTAL HARGA */}
           <div className="space-y-6 lg:col-span-5">
-            {/* RINGKASAN BELANJA */}
-            <section className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
-              <h3 className="mb-3 text-sm font-semibold text-stone-900">
+            <Card className="p-4 sm:p-5">
+              <h2 className="mb-3 text-sm font-bold text-deep-forest">
                 Ringkasan Pesanan ({totalItems} pasang)
-              </h3>
+              </h2>
 
-              <div className="max-h-60 divide-y divide-stone-100 overflow-y-auto pr-1">
+              <div className="max-h-60 divide-y divide-border-subtle overflow-y-auto pr-1">
                 {cartItems.map((item, idx) => (
                   <div key={idx} className="flex items-center space-x-3 py-2.5">
-                    <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg bg-stone-100">
+                    <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-soft-sand border border-border-subtle">
                       <img
                         src={resolveSockImage(item.selectedVariant.image, item.selectedVariant.name, item.selectedVariant.hex, item.product.model)}
                         alt={item.product.name}
@@ -805,14 +773,14 @@ export default function CheckoutPage() {
                       />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-semibold text-stone-900">
+                      <p className="truncate text-xs font-semibold text-ink">
                         {item.product.name}
                       </p>
-                      <p className="text-[11px] text-stone-500">
+                      <p className="text-xs text-ink-muted">
                         {item.selectedVariant.name} • {item.quantity}x
                       </p>
                     </div>
-                    <span className="text-xs font-medium text-stone-900">
+                    <span className="text-xs font-semibold text-deep-forest tabular-nums shrink-0">
                       Rp {(item.product.price * item.quantity).toLocaleString('id-ID')}
                     </span>
                   </div>
@@ -820,8 +788,8 @@ export default function CheckoutPage() {
               </div>
 
               {/* INPUT KODE PROMO */}
-              <div className="mt-4 border-t border-stone-100 pt-3">
-                <label htmlFor="input-promo-code" className="mb-1 block text-xs font-medium text-stone-700">
+              <div className="mt-4 border-t border-border-subtle pt-3">
+                <label htmlFor="input-promo-code" className="mb-1.5 block text-xs font-semibold text-ink">
                   Punya Kode Promo?
                 </label>
                 <div className="flex space-x-2">
@@ -835,35 +803,37 @@ export default function CheckoutPage() {
                         setPromoError(null);
                       }}
                       placeholder="Masukkan kode promo"
-                      className="w-full rounded-lg border border-stone-300 py-1.5 pl-8 pr-3 text-xs uppercase placeholder-stone-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                      className="w-full min-h-[44px] rounded-lg border border-border-subtle bg-surface py-2 pl-9 pr-3 text-xs uppercase text-ink placeholder:text-ink-muted/60 focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/25"
                     />
-                    <Tag className="absolute left-2.5 top-2 h-3.5 w-3.5 text-stone-400" />
+                    <Tag className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted" />
                   </div>
-                  <button
+                  <Button
                     type="button"
                     id="btn-apply-promo"
+                    variant="primary"
+                    size="md"
                     disabled={isApplyingPromo || !promoCodeInput.trim()}
                     onClick={handleApplyPromo}
-                    className="rounded-lg bg-stone-800 px-3 py-1.5 text-xs font-medium text-white hover:bg-stone-900 disabled:opacity-50"
+                    className="text-xs shrink-0"
                   >
                     {isApplyingPromo ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
                       'Pakai'
                     )}
-                  </button>
+                  </Button>
                 </div>
 
                 {promoError && (
-                  <p className="mt-1.5 text-xs font-medium text-rose-600" id="promo-error-message">
+                  <p className="mt-1.5 text-xs font-medium text-status-error" id="promo-error-message">
                     {promoError}
                   </p>
                 )}
 
                 {promoData && (
-                  <div className="mt-2 flex items-center justify-between rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs text-emerald-800 border border-emerald-200">
+                  <div className="mt-2 flex items-center justify-between rounded-lg bg-status-success-bg px-3 py-2 text-xs text-deep-forest border border-teal/25">
                     <div className="flex items-center space-x-1.5">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                      <CheckCircle2 className="h-4 w-4 text-teal" />
                       <span className="font-semibold">{promoData.code} diterapkan</span>
                     </div>
                     <button
@@ -872,7 +842,7 @@ export default function CheckoutPage() {
                         setPromoData(null);
                         setPromoCodeInput('');
                       }}
-                      className="text-[11px] text-stone-400 hover:text-stone-700 underline"
+                      className="min-h-[36px] px-2 text-xs text-ink-muted hover:text-deep-forest underline cursor-pointer"
                     >
                       Hapus
                     </button>
@@ -881,18 +851,18 @@ export default function CheckoutPage() {
               </div>
 
               {/* RINCIAN BIAYA */}
-              <div className="mt-4 space-y-1.5 border-t border-stone-100 pt-3 text-xs text-stone-600">
+              <div className="mt-4 space-y-2 border-t border-border-subtle pt-3 text-xs text-ink-muted">
                 <div className="flex justify-between">
                   <span>Subtotal Produk</span>
-                  <span className="font-medium text-stone-900">
+                  <span className="font-semibold text-ink tabular-nums">
                     Rp {baseSubtotal.toLocaleString('id-ID')}
                   </span>
                 </div>
 
                 {discountAmount > 0 && (
-                  <div className="flex justify-between text-emerald-700 font-medium">
+                  <div className="flex justify-between text-teal font-semibold">
                     <span>Diskon Promo</span>
-                    <span>- Rp {discountAmount.toLocaleString('id-ID')}</span>
+                    <span className="tabular-nums">- Rp {discountAmount.toLocaleString('id-ID')}</span>
                   </div>
                 )}
 
@@ -901,7 +871,7 @@ export default function CheckoutPage() {
                     <span>
                       PPN ({Math.round(ppnRate * 100)}%)
                     </span>
-                    <span className="font-medium text-stone-900">
+                    <span className="font-semibold text-ink tabular-nums">
                       Rp {ppnAmount.toLocaleString('id-ID')}
                     </span>
                   </div>
@@ -909,69 +879,74 @@ export default function CheckoutPage() {
 
                 <div className="flex justify-between">
                   <span>Ongkos Kirim</span>
-                  <span className="font-medium text-stone-900">
+                  <span className="font-semibold text-ink tabular-nums">
                     {isFreeShipping ? 'Gratis' : `Rp ${shippingCost.toLocaleString('id-ID')}`}
                   </span>
                 </div>
 
-                <div className="flex justify-between border-t border-stone-200 pt-2 text-sm font-bold text-stone-900">
+                <div className="flex justify-between border-t border-border-subtle pt-2.5 text-sm font-bold text-deep-forest">
                   <span>Total Pembayaran</span>
-                  <span className="text-emerald-800 font-extrabold" id="total-price-display">
+                  <span className="text-teal font-bold tabular-nums" id="total-price-display">
                     Rp {totalPrice.toLocaleString('id-ID')}
                   </span>
                 </div>
               </div>
 
               {submitError && (
-                <div className="mt-3 rounded-lg bg-rose-50 p-2.5 text-xs text-rose-800 border border-rose-200 flex items-start space-x-2">
-                  <AlertCircle className="h-4 w-4 flex-shrink-0 text-rose-600 mt-0.5" />
+                <div className="mt-3 rounded-lg bg-status-error-bg p-3 text-xs text-status-error border border-status-error/25 flex items-start space-x-2">
+                  <AlertCircle className="h-4 w-4 shrink-0 text-status-error mt-0.5" />
                   <span>{submitError}</span>
                 </div>
               )}
 
               {/* Desktop Submit Button */}
-              <button
+              <Button
                 type="submit"
                 id="btn-submit-order-desktop"
+                variant="primary"
+                size="lg"
+                fullWidth
                 disabled={isSubmitting}
-                className="mt-5 hidden w-full items-center justify-center rounded-xl bg-emerald-800 py-3 text-sm font-bold text-white shadow-md hover:bg-emerald-900 disabled:opacity-60 sm:flex"
+                className="mt-5 hidden text-sm sm:flex"
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                     <span>Memproses Pesanan...</span>
                   </>
                 ) : (
-                  <span>
+                  <span className="tabular-nums">
                     {paymentMethod === 'MIDTRANS_SNAP' ? 'Bayar Otomatis Sekarang (Midtrans)' : 'Buat Pesanan & Upload Struk'} • Rp{' '}
                     {totalPrice.toLocaleString('id-ID')}
                   </span>
                 )}
-              </button>
-            </section>
+              </Button>
+            </Card>
           </div>
 
           {/* FLOATING BOTTOM BAR UNTUK MOBILE HP (360PX+) */}
-          <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-stone-200 bg-white/95 px-4 py-2.5 backdrop-blur-md shadow-lg sm:hidden">
-            <div className="flex items-center justify-between">
+          <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-border-subtle bg-surface px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] shadow-[var(--shadow-float)] sm:hidden">
+            <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-[10px] text-stone-500 font-medium">Total Pembayaran</p>
-                <p className="text-sm font-extrabold text-emerald-800" id="mobile-total-price">
+                <p className="text-xs text-ink-muted font-medium">Total Pembayaran</p>
+                <p className="text-sm font-bold text-deep-forest tabular-nums" id="mobile-total-price">
                   Rp {totalPrice.toLocaleString('id-ID')}
                 </p>
               </div>
-              <button
+              <Button
                 type="submit"
                 id="btn-submit-order-mobile"
+                variant="primary"
+                size="md"
                 disabled={isSubmitting}
-                className="inline-flex items-center justify-center rounded-xl bg-emerald-800 px-5 py-2.5 text-xs font-bold text-white shadow-md hover:bg-emerald-900 disabled:opacity-60"
+                className="text-xs px-5 shrink-0"
               >
                 {isSubmitting ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   <span>{paymentMethod === 'MIDTRANS_SNAP' ? 'Bayar Otomatis (Instan)' : 'Buat Pesanan'}</span>
                 )}
-              </button>
+              </Button>
             </div>
           </div>
         </form>

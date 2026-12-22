@@ -8,7 +8,12 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, MapPin, ChevronDown, Check, Loader2, Navigation } from 'lucide-react';
+import { Search, MapPin, Check, Loader2, Navigation } from 'lucide-react';
+import { Card } from '@/components/ui/Card';
+import { Select } from '@/components/ui/Select';
+import { Input } from '@/components/ui/Input';
+import { Textarea } from '@/components/ui/Textarea';
+import { Button } from '@/components/ui/Button';
 
 export interface AddressDestination {
   provinceId: string;
@@ -300,23 +305,23 @@ export const CascadingAddressCombobox: React.FC<CascadingAddressProps> = ({
   };
 
   return (
-    <div className="space-y-4 rounded-xl border border-stone-200 bg-white p-4 text-stone-800 shadow-sm sm:p-5">
-      <div className="flex items-center justify-between border-b border-stone-100 pb-3">
+    <Card className="space-y-4 p-4 text-ink sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
         <div className="flex items-center space-x-2">
-          <MapPin className="h-5 w-5 text-emerald-700" />
-          <h3 className="text-sm font-semibold text-stone-900 sm:text-base">
+          <MapPin className="h-5 w-5 text-teal shrink-0" aria-hidden="true" />
+          <h3 className="text-sm font-bold text-deep-forest sm:text-base">
             Alamat Pengiriman
           </h3>
         </div>
-        <div className="flex rounded-lg bg-stone-100 p-0.5 text-xs font-medium">
+        <div className="flex rounded-lg bg-soft-sand p-1 text-xs font-semibold border border-border-subtle">
           <button
             type="button"
             id="tab-quick-search"
             onClick={() => setActiveTab('quick')}
-            className={`rounded-md px-2.5 py-1 transition ${
+            className={`min-h-[36px] rounded-md px-3 py-1 transition-colors cursor-pointer ${
               activeTab === 'quick'
-                ? 'bg-white text-stone-900 shadow-sm'
-                : 'text-stone-500 hover:text-stone-800'
+                ? 'bg-surface text-deep-forest shadow-[var(--shadow-subtle)]'
+                : 'text-ink-muted hover:text-deep-forest'
             }`}
           >
             Cari Cepat
@@ -325,10 +330,10 @@ export const CascadingAddressCombobox: React.FC<CascadingAddressProps> = ({
             type="button"
             id="tab-manual-search"
             onClick={() => setActiveTab('manual')}
-            className={`rounded-md px-2.5 py-1 transition ${
+            className={`min-h-[36px] rounded-md px-3 py-1 transition-colors cursor-pointer ${
               activeTab === 'manual'
-                ? 'bg-white text-stone-900 shadow-sm'
-                : 'text-stone-500 hover:text-stone-800'
+                ? 'bg-surface text-deep-forest shadow-[var(--shadow-subtle)]'
+                : 'text-ink-muted hover:text-deep-forest'
             }`}
           >
             Pilih Bertingkat
@@ -337,58 +342,60 @@ export const CascadingAddressCombobox: React.FC<CascadingAddressProps> = ({
       </div>
 
       {/* BANNER DETEKSI LOKASI OTOMATIS (GPS DEVICE) */}
-      <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 sm:p-3.5 transition-all">
+      <div className="rounded-xl border border-teal/25 bg-status-success-bg p-3.5 transition-colors">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-start gap-2.5">
-            <div className="mt-0.5 flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 text-emerald-800 shrink-0">
-              <Navigation className="h-4 w-4 animate-pulse" />
+            <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-lg bg-teal/15 text-teal shrink-0">
+              <Navigation className="h-4 w-4" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-xs font-bold text-emerald-950">
+              <p className="text-xs font-bold text-deep-forest">
                 Deteksi Wilayah Otomatis (Izin Lokasi Perangkat)
               </p>
-              <p className="text-[11px] text-emerald-800/90 leading-tight">
+              <p className="text-xs text-ink-muted leading-snug mt-0.5">
                 Tanpa perlu memilih manual — tekan tombol untuk mengizinkan deteksi otomatis lokasi & ongkir Anda.
               </p>
             </div>
           </div>
-          <button
+          <Button
             type="button"
             id="btn-detect-gps-location"
             onClick={handleDetectLocation}
             disabled={isDetectingGps}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-emerald-800 transition active:scale-95 disabled:opacity-50 shrink-0 cursor-pointer"
+            variant="secondary"
+            size="md"
+            className="text-xs shrink-0"
           >
             {isDetectingGps ? (
               <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
                 <span>Mendeteksi...</span>
               </>
             ) : (
               <>
-                <Navigation className="h-3.5 w-3.5" />
+                <Navigation className="h-4 w-4" />
                 <span>Gunakan Lokasi Saya</span>
               </>
             )}
-          </button>
+          </Button>
         </div>
 
         {gpsMessage && (
           <div
             id="gps-feedback-message"
-            className={`mt-2.5 rounded-lg px-3 py-2 text-xs font-medium flex items-center gap-2 ${
+            className={`mt-2.5 rounded-lg px-3 py-2 text-xs font-medium flex items-center gap-2 border ${
               gpsMessage.type === 'success'
-                ? 'bg-emerald-100/90 text-emerald-950 border border-emerald-300'
+                ? 'bg-surface text-deep-forest border-teal/30'
                 : gpsMessage.type === 'error'
-                ? 'bg-rose-50 text-rose-900 border border-rose-200'
-                : 'bg-amber-50 text-amber-900 border border-amber-200'
+                ? 'bg-status-error-bg text-status-error border-status-error/30'
+                : 'bg-status-warning-bg text-status-warning border-status-warning/30'
             }`}
           >
             {gpsMessage.type === 'success' && (
-              <Check className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
+              <Check className="h-3.5 w-3.5 text-teal shrink-0" />
             )}
             {gpsMessage.type === 'info' && (
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-amber-700 shrink-0" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-status-warning shrink-0" />
             )}
             <span className="flex-1">{gpsMessage.text}</span>
           </div>
@@ -400,7 +407,7 @@ export const CascadingAddressCombobox: React.FC<CascadingAddressProps> = ({
         <div className="relative">
           <label
             htmlFor="input-quick-destination"
-            className="mb-1 block text-xs font-medium text-stone-600"
+            className="mb-1.5 block text-xs font-semibold text-ink"
           >
             Ketik Kelurahan, Kecamatan, atau Kota
           </label>
@@ -415,11 +422,11 @@ export const CascadingAddressCombobox: React.FC<CascadingAddressProps> = ({
               onKeyDown={handleKeyDownQuick}
               onFocus={() => quickResults.length > 0 && setShowQuickDropdown(true)}
               placeholder="Contoh: Kemirimuka, Beji, Depok"
-              className="w-full rounded-lg border border-stone-300 py-2.5 pl-9 pr-8 text-sm placeholder-stone-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+              className="w-full min-h-[44px] rounded-lg border border-border-subtle bg-surface py-2.5 pl-10 pr-9 text-sm text-ink placeholder:text-ink-muted/60 focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/25"
             />
-            <Search className="absolute left-3 top-3 h-4 w-4 text-stone-400" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted" aria-hidden="true" />
             {isSearchingQuick && (
-              <Loader2 className="absolute right-3 top-3 h-4 w-4 animate-spin text-stone-400" />
+              <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-ink-muted" />
             )}
           </div>
 
@@ -427,7 +434,7 @@ export const CascadingAddressCombobox: React.FC<CascadingAddressProps> = ({
           {showQuickDropdown && quickResults.length > 0 && (
             <div
               id="quick-destination-dropdown"
-              className="absolute z-30 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border border-stone-200 bg-white py-1 shadow-lg"
+              className="absolute z-30 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border border-border-subtle bg-surface py-1 shadow-[var(--shadow-float)]"
             >
               {quickResults.map((item, index) => (
                 <button
@@ -435,13 +442,13 @@ export const CascadingAddressCombobox: React.FC<CascadingAddressProps> = ({
                   key={item.id}
                   onClick={() => handleSelectQuickResult(item)}
                   onMouseEnter={() => setHighlightedIndex(index)}
-                  className={`flex w-full items-center px-3 py-2 text-left text-xs transition ${
+                  className={`flex w-full min-h-[44px] items-center px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
                     highlightedIndex === index
-                      ? 'bg-emerald-50 text-emerald-900 font-medium'
-                      : 'text-stone-700 hover:bg-stone-50'
+                      ? 'bg-status-success-bg text-deep-forest font-semibold'
+                      : 'text-ink hover:bg-soft-sand'
                   }`}
                 >
-                  <MapPin className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-600" />
+                  <MapPin className="mr-2 h-3.5 w-3.5 shrink-0 text-teal" aria-hidden="true" />
                   <span className="truncate">{item.label}</span>
                 </button>
               ))}
@@ -450,7 +457,7 @@ export const CascadingAddressCombobox: React.FC<CascadingAddressProps> = ({
 
           {/* Info terpilih dari quick search */}
           {value.provinceName && (
-            <div className="mt-2 rounded-lg bg-emerald-50/60 p-2.5 text-xs text-emerald-900 border border-emerald-200/50">
+            <div className="mt-2 rounded-lg bg-soft-sand p-2.5 text-xs text-deep-forest border border-border-subtle">
               <span className="font-semibold">Lokasi Terpilih: </span>
               {value.subDistrictName ? `${value.subDistrictName}, ` : ''}
               {value.districtName ? `${value.districtName}, ` : ''}
@@ -463,244 +470,164 @@ export const CascadingAddressCombobox: React.FC<CascadingAddressProps> = ({
       {/* 2. PILIH BERTINGKAT (PROVINSI -> KOTA -> KECAMATAN -> KELURAHAN) */}
       {activeTab === 'manual' && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {/* Provinsi */}
-          <div>
-            <label
-              htmlFor="select-province"
-              className="mb-1 block text-xs font-medium text-stone-600"
-            >
-              Provinsi *
-            </label>
-            <div className="relative">
-              <select
-                id="select-province"
-                value={value.provinceId}
-                onChange={(e) => {
-                  const pId = e.target.value;
-                  const pObj = provinces.find((p) => p.id === pId);
-                  onChange({
-                    ...value,
-                    provinceId: pId,
-                    provinceName: pObj?.name || '',
-                    cityId: '',
-                    cityName: '',
-                    districtId: '',
-                    districtName: '',
-                    subDistrictId: '',
-                    subDistrictName: '',
-                    postalCode: '',
-                  });
-                }}
-                disabled={loadingProvinces}
-                className="w-full appearance-none rounded-lg border border-stone-300 bg-white py-2 pl-3 pr-8 text-xs focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:bg-stone-100"
-              >
-                <option value="">-- Pilih Provinsi --</option>
-                {provinces.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-2.5 top-2.5 h-3.5 w-3.5 text-stone-400" />
-            </div>
-          </div>
+          <Select
+            id="select-province"
+            label="Provinsi *"
+            value={value.provinceId}
+            onChange={(e) => {
+              const pId = e.target.value;
+              const pObj = provinces.find((p) => p.id === pId);
+              onChange({
+                ...value,
+                provinceId: pId,
+                provinceName: pObj?.name || '',
+                cityId: '',
+                cityName: '',
+                districtId: '',
+                districtName: '',
+                subDistrictId: '',
+                subDistrictName: '',
+                postalCode: '',
+              });
+            }}
+            disabled={loadingProvinces}
+          >
+            <option value="">-- Pilih Provinsi --</option>
+            {provinces.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </Select>
 
-          {/* Kota / Kabupaten */}
-          <div>
-            <label
-              htmlFor="select-city"
-              className="mb-1 block text-xs font-medium text-stone-600"
-            >
-              Kota / Kabupaten *
-            </label>
-            <div className="relative">
-              <select
-                id="select-city"
-                value={value.cityId}
-                onChange={(e) => {
-                  const cId = e.target.value;
-                  const cObj = cities.find((c) => c.id === cId);
-                  const formattedCityName = cObj ? (cObj.type ? `${cObj.type} ${cObj.name}` : cObj.name) : '';
-                  onChange({
-                    ...value,
-                    cityId: cId,
-                    cityName: formattedCityName,
-                    districtId: '',
-                    districtName: '',
-                    subDistrictId: '',
-                    subDistrictName: '',
-                    postalCode: cObj?.postalCode || '',
-                  });
-                }}
-                disabled={!value.provinceId || loadingCities}
-                className="w-full appearance-none rounded-lg border border-stone-300 bg-white py-2 pl-3 pr-8 text-xs focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:bg-stone-100"
-              >
-                <option value="">-- Pilih Kota/Kabupaten --</option>
-                {cities.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.type ? `${c.type} ` : ''}{c.name}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-2.5 top-2.5 h-3.5 w-3.5 text-stone-400" />
-            </div>
-          </div>
+          <Select
+            id="select-city"
+            label="Kota / Kabupaten *"
+            value={value.cityId}
+            onChange={(e) => {
+              const cId = e.target.value;
+              const cObj = cities.find((c) => c.id === cId);
+              const formattedCityName = cObj ? (cObj.type ? `${cObj.type} ${cObj.name}` : cObj.name) : '';
+              onChange({
+                ...value,
+                cityId: cId,
+                cityName: formattedCityName,
+                districtId: '',
+                districtName: '',
+                subDistrictId: '',
+                subDistrictName: '',
+                postalCode: cObj?.postalCode || '',
+              });
+            }}
+            disabled={!value.provinceId || loadingCities}
+          >
+            <option value="">-- Pilih Kota/Kabupaten --</option>
+            {cities.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.type ? `${c.type} ` : ''}{c.name}
+              </option>
+            ))}
+          </Select>
 
-          {/* Kecamatan */}
-          <div>
-            <label
-              htmlFor="select-district"
-              className="mb-1 block text-xs font-medium text-stone-600"
-            >
-              Kecamatan *
-            </label>
-            <div className="relative">
-              <select
-                id="select-district"
-                value={value.districtId}
-                onChange={(e) => {
-                  const dId = e.target.value;
-                  const dObj = districts.find((d) => d.id === dId);
-                  onChange({
-                    ...value,
-                    districtId: dId,
-                    districtName: dObj?.name || '',
-                    subDistrictId: '',
-                    subDistrictName: '',
-                  });
-                }}
-                disabled={!value.cityId || loadingDistricts}
-                className="w-full appearance-none rounded-lg border border-stone-300 bg-white py-2 pl-3 pr-8 text-xs focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:bg-stone-100"
-              >
-                <option value="">-- Pilih Kecamatan --</option>
-                {districts.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-2.5 top-2.5 h-3.5 w-3.5 text-stone-400" />
-            </div>
-          </div>
+          <Select
+            id="select-district"
+            label="Kecamatan *"
+            value={value.districtId}
+            onChange={(e) => {
+              const dId = e.target.value;
+              const dObj = districts.find((d) => d.id === dId);
+              onChange({
+                ...value,
+                districtId: dId,
+                districtName: dObj?.name || '',
+                subDistrictId: '',
+                subDistrictName: '',
+              });
+            }}
+            disabled={!value.cityId || loadingDistricts}
+          >
+            <option value="">-- Pilih Kecamatan --</option>
+            {districts.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.name}
+              </option>
+            ))}
+          </Select>
 
-          {/* Kelurahan & Kode Pos */}
-          <div>
-            <label
-              htmlFor="select-subdistrict"
-              className="mb-1 block text-xs font-medium text-stone-600"
-            >
-              Kelurahan / Desa *
-            </label>
-            <div className="relative">
-              <select
-                id="select-subdistrict"
-                value={value.subDistrictId}
-                onChange={(e) => {
-                  const sdId = e.target.value;
-                  const sdObj = subDistricts.find((sd) => sd.id === sdId);
-                  onChange({
-                    ...value,
-                    subDistrictId: sdId,
-                    subDistrictName: sdObj?.name || '',
-                    postalCode: sdObj?.postalCode || value.postalCode,
-                  });
-                }}
-                disabled={!value.districtId || loadingSubDistricts}
-                className="w-full appearance-none rounded-lg border border-stone-300 bg-white py-2 pl-3 pr-8 text-xs focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:bg-stone-100"
-              >
-                <option value="">-- Pilih Kelurahan --</option>
-                {subDistricts.map((sd) => (
-                  <option key={sd.id} value={sd.id}>
-                    {sd.name}{sd.postalCode ? ` (${sd.postalCode})` : ''}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-2.5 top-2.5 h-3.5 w-3.5 text-stone-400" />
-            </div>
-          </div>
+          <Select
+            id="select-subdistrict"
+            label="Kelurahan / Desa *"
+            value={value.subDistrictId}
+            onChange={(e) => {
+              const sdId = e.target.value;
+              const sdObj = subDistricts.find((sd) => sd.id === sdId);
+              onChange({
+                ...value,
+                subDistrictId: sdId,
+                subDistrictName: sdObj?.name || '',
+                postalCode: sdObj?.postalCode || value.postalCode,
+              });
+            }}
+            disabled={!value.districtId || loadingSubDistricts}
+          >
+            <option value="">-- Pilih Kelurahan --</option>
+            {subDistricts.map((sd) => (
+              <option key={sd.id} value={sd.id}>
+                {sd.name}{sd.postalCode ? ` (${sd.postalCode})` : ''}
+              </option>
+            ))}
+          </Select>
         </div>
       )}
 
       {/* 3. DETAIL ALAMAT: JALAN, RT/RW, NOMOR, PATOKAN (E2E-13) */}
       <div className="space-y-3 pt-2">
-        <div>
-          <label
-            htmlFor="input-street-address"
-            className="mb-1 block text-xs font-medium text-stone-700"
-          >
-            Nama Jalan, Gang, Blok, No. Rumah *
-          </label>
-          <input
-            id="input-street-address"
-            type="text"
-            required
-            value={value.street || ''}
-            onChange={(e) => onChange({ ...value, street: e.target.value })}
-            placeholder="Contoh: Jl. Margonda Raya No. 45 RT 02/RW 03"
-            className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs placeholder-stone-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
-          />
-        </div>
+        <Textarea
+          id="input-street-address"
+          label="Nama Jalan, Gang, Blok, No. Rumah *"
+          rows={2}
+          required
+          value={value.street || ''}
+          onChange={(e) => onChange({ ...value, street: e.target.value })}
+          placeholder="Contoh: Jl. Margonda Raya No. 45 RT 02/RW 03"
+        />
 
         <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label
-              htmlFor="input-rtrw"
-              className="mb-1 block text-xs font-medium text-stone-600"
-            >
-              RT / RW (Opsional)
-            </label>
-            <input
-              id="input-rtrw"
-              type="text"
-              value={value.rtRw || ''}
-              onChange={(e) => onChange({ ...value, rtRw: e.target.value })}
-              placeholder="02/03"
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs placeholder-stone-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="input-postal-code"
-              className="mb-1 block text-xs font-medium text-stone-600"
-            >
-              Kode Pos *
-            </label>
-            <input
-              id="input-postal-code"
-              type="text"
-              required
-              value={value.postalCode || ''}
-              onChange={(e) => onChange({ ...value, postalCode: e.target.value })}
-              placeholder="16424"
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs placeholder-stone-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label
-            htmlFor="input-benchmark"
-            className="mb-1 block text-xs font-medium text-stone-600"
-          >
-            Patokan Kurir (Opsional)
-          </label>
-          <input
-            id="input-benchmark"
+          <Input
+            id="input-rtrw"
+            label="RT / RW (Opsional)"
             type="text"
-            value={value.benchmark || ''}
-            onChange={(e) => onChange({ ...value, benchmark: e.target.value })}
-            placeholder="Dekat Masjid Nurul Huda / Pagar Hitam"
-            className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs placeholder-stone-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+            value={value.rtRw || ''}
+            onChange={(e) => onChange({ ...value, rtRw: e.target.value })}
+            placeholder="02/03"
+          />
+
+          <Input
+            id="input-postal-code"
+            label="Kode Pos *"
+            type="text"
+            required
+            value={value.postalCode || ''}
+            onChange={(e) => onChange({ ...value, postalCode: e.target.value })}
+            placeholder="16424"
           />
         </div>
+
+        <Input
+          id="input-benchmark"
+          label="Patokan Kurir (Opsional)"
+          type="text"
+          value={value.benchmark || ''}
+          onChange={(e) => onChange({ ...value, benchmark: e.target.value })}
+          placeholder="Dekat Masjid Nurul Huda / Pagar Hitam"
+        />
       </div>
 
       {error && (
-        <p className="text-xs font-medium text-rose-600" id="address-error-message">
+        <p className="text-xs font-medium text-status-error" id="address-error-message">
           {error}
         </p>
       )}
-    </div>
+    </Card>
   );
 };
