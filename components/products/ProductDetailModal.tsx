@@ -3,13 +3,14 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { Product, ColorVariant } from '@/types/product';
 import { useCartStore } from '@/store/useCartStore';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { useToastStore } from '@/components/ui/Toast';
-import { resolveSockImage, handleSockImageError } from '@/lib/products/sock-images';
+import { resolveSockImage, getNextSockFallbackSrc } from '@/lib/products/sock-images';
 import {
   Plus,
   Minus,
@@ -45,20 +46,26 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   const [quantity, setQuantity] = useState<number>(1);
   const [isAdded, setIsAdded] = useState<boolean>(false);
   const [activeAccordion, setActiveAccordion] = useState<string>('features');
+  const [imgSrc, setImgSrc] = useState<string>('');
 
   useEffect(() => {
     if (product && product.variants.length > 0) {
-      if (initialVariantId) {
-        const found = product.variants.find((v) => v.id === initialVariantId);
-        setSelectedVariant(found || product.variants[0]);
-      } else {
-        setSelectedVariant(product.variants[0]);
-      }
+      const nextVariant = initialVariantId
+        ? product.variants.find((v) => v.id === initialVariantId) || product.variants[0]
+        : product.variants[0];
+      setSelectedVariant(nextVariant);
+      setImgSrc(resolveSockImage(nextVariant.image, nextVariant.name, nextVariant.hex, product.model));
       setQuantity(1);
       setIsAdded(false);
       setActiveAccordion('features');
     }
   }, [product, initialVariantId, isOpen]);
+
+  useEffect(() => {
+    if (product && selectedVariant) {
+      setImgSrc(resolveSockImage(selectedVariant.image, selectedVariant.name, selectedVariant.hex, product.model));
+    }
+  }, [product, selectedVariant]);
 
   if (!isOpen || !product || !selectedVariant) return null;
 
@@ -100,6 +107,14 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
     setActiveAccordion((prev) => (prev === sectionKey ? '' : sectionKey));
   };
 
+  const resolvedModalImage = resolveSockImage(
+    selectedVariant.image,
+    selectedVariant.name,
+    selectedVariant.hex,
+    product.model
+  );
+  const effectiveModalImage = imgSrc || resolvedModalImage;
+
   return (
     <Modal
       isOpen={isOpen}
@@ -121,13 +136,19 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           {/* Left: Product Visual Gallery */}
           <div className="space-y-3">
             <div className="relative aspect-square w-full rounded-xl bg-soft-sand overflow-hidden border border-border-subtle group">
-              <img
-                src={resolveSockImage(selectedVariant.image, selectedVariant.name, selectedVariant.hex, product.model)}
+              <Image
+                src={effectiveModalImage}
                 alt={`${product.name} - ${selectedVariant.name}`}
+                fill
+                sizes="(max-width: 768px) 100vw, 384px"
                 loading="lazy"
-                decoding="async"
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                onError={(e) => handleSockImageError(e, selectedVariant.hex, product.model)}
+                unoptimized={effectiveModalImage.startsWith('data:')}
+                className="object-cover transition-transform duration-300 group-hover:scale-105"
+                onError={() =>
+                  setImgSrc((prev) =>
+                    getNextSockFallbackSrc(prev || effectiveModalImage, selectedVariant.hex, product.model)
+                  )
+                }
               />
 
               <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">

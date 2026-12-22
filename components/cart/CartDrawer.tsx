@@ -2,7 +2,8 @@
 
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useCartStore } from '@/store/useCartStore';
 import { DEFAULT_SITE_CONTENT } from '@/data/defaultContent';
@@ -10,7 +11,36 @@ import type { MicrocopyContent } from '@/types/content';
 import { X, Trash2, Plus, Minus, ShoppingBag, ArrowRight, Truck } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/Button';
 import { Drawer } from '@/components/ui/Drawer';
-import { resolveSockImage, handleSockImageError } from '@/lib/products/sock-images';
+import { resolveSockImage, getNextSockFallbackSrc } from '@/lib/products/sock-images';
+
+const CartItemThumb: React.FC<{
+  rawImage: string;
+  variantName: string;
+  variantHex: string;
+  model: string;
+  alt: string;
+}> = ({ rawImage, variantName, variantHex, model, alt }) => {
+  const resolved = resolveSockImage(rawImage, variantName, variantHex, model);
+  const [src, setSrc] = useState(resolved);
+
+  useEffect(() => {
+    setSrc(resolved);
+  }, [resolved]);
+
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      width={64}
+      height={64}
+      sizes="64px"
+      loading="lazy"
+      unoptimized={src.startsWith('data:')}
+      className="w-full h-full object-cover"
+      onError={() => setSrc((prev) => getNextSockFallbackSrc(prev, variantHex, model))}
+    />
+  );
+};
 
 interface CartDrawerProps {
   microcopy?: MicrocopyContent;
@@ -83,18 +113,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               className="bg-surface p-3 rounded-xl border border-border-subtle flex gap-3 items-center"
             >
               <div className="relative w-16 h-16 rounded-lg bg-soft-sand overflow-hidden shrink-0 border border-border-subtle">
-                <img
-                  src={resolveSockImage(
-                    item.selectedVariant.image,
-                    item.selectedVariant.name,
-                    item.selectedVariant.hex,
-                    item.product.model
-                  )}
+                <CartItemThumb
+                  rawImage={item.selectedVariant.image}
+                  variantName={item.selectedVariant.name}
+                  variantHex={item.selectedVariant.hex}
+                  model={item.product.model}
                   alt={item.product.name}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-cover"
-                  onError={(e) => handleSockImageError(e, item.selectedVariant.hex, item.product.model)}
                 />
               </div>
 

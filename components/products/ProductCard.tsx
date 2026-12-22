@@ -4,6 +4,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { Product, ColorVariant } from '@/types/product';
 import { ColorSelector } from './ColorSelector';
 import { Badge } from '@/components/ui/Badge';
@@ -13,7 +14,7 @@ import { useToastStore } from '@/components/ui/Toast';
 import { Plus, Check, Eye, AlertCircle } from 'lucide-react';
 import { useCartStore } from '@/store/useCartStore';
 import { ProductDetailModal } from './ProductDetailModal';
-import { resolveSockImage, handleSockImageError } from '@/lib/products/sock-images';
+import { resolveSockImage, getNextSockFallbackSrc } from '@/lib/products/sock-images';
 
 interface ProductCardProps {
   product: Product;
@@ -60,12 +61,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     }).format(amount);
   };
 
-  const imageSrc = resolveSockImage(
+  const resolvedImageSrc = resolveSockImage(
     selectedVariant.image,
     selectedVariant.name,
     selectedVariant.hex,
     product.model
   );
+  const [imgSrc, setImgSrc] = useState(resolvedImageSrc);
+
+  useEffect(() => {
+    setImgSrc(resolvedImageSrc);
+  }, [resolvedImageSrc]);
 
   return (
     <>
@@ -75,13 +81,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             onClick={() => setShowModal(true)}
             className="relative aspect-square w-full bg-soft-sand overflow-hidden cursor-pointer"
           >
-            <img
-              src={imageSrc}
+            <Image
+              src={imgSrc}
               alt={`${product.name} - ${selectedVariant.name}`}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
               loading="lazy"
-              decoding="async"
-              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-              onError={(e) => handleSockImageError(e, selectedVariant.hex, product.model)}
+              unoptimized={imgSrc.startsWith('data:')}
+              className="object-cover group-hover:scale-105 transition-transform duration-300"
+              onError={() =>
+                setImgSrc((prev) => getNextSockFallbackSrc(prev, selectedVariant.hex, product.model))
+              }
             />
 
             <div className="absolute top-3 left-3 flex flex-col gap-1 z-10">

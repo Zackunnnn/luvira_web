@@ -199,7 +199,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       fill
                       priority
                       fetchPriority="high"
-                      sizes="(max-width: 1024px) 100vw, 40vw"
+                      sizes="(max-width: 1024px) 100vw, 42vw"
                       className="object-cover transition-transform duration-500 hover:scale-105"
                       unoptimized={activeVariant.image.startsWith('data:')}
                     />
