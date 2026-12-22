@@ -4,6 +4,7 @@ import { isOwner } from '@/lib/auth';
 import { Product } from '@/types/product';
 import { resolveSockImage } from '@/lib/products/sock-images';
 import { MOCK_PRODUCTS } from '@/data/products';
+import { revalidateCatalogCache } from '@/lib/catalog/server-catalog';
 
 export const dynamic = 'force-dynamic';
 
@@ -159,6 +160,7 @@ export async function POST(request: NextRequest) {
       }))
     };
 
+    revalidateCatalogCache();
     return Response.json({ success: true, data: mappedProduct });
   } catch (error) {
     console.error('[Products API] Error POST:', error);

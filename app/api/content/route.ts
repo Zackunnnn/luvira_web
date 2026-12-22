@@ -1,35 +1,19 @@
 import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/db';
 import { SiteContent } from '@/types/content';
+import { getPublicSiteContent, revalidateSiteContentCache } from '@/lib/catalog/server-catalog';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  try {
-    if (!process.env.DATABASE_URL) {
-      return Response.json({ warning: 'Database belum dikonfigurasi', data: null });
-    }
-
-    const contentRecord = await prisma.siteContent.findUnique({
-      where: { id: 'singleton' },
-    });
-
-    if (!contentRecord) {
-      return Response.json({ data: null });
-    }
-
-    return Response.json({
-      data: {
-        hero: contentRecord.hero,
-        about: contentRecord.about,
-        features: contentRecord.features,
-        microcopy: contentRecord.microcopy,
-      } as unknown as SiteContent
-    });
-  } catch (error) {
-    console.error('[Content API] Error GET:', error);
-    return Response.json({ error: 'Gagal mengambil data konten' }, { status: 500 });
-  }
+  const data = await getPublicSiteContent();
+  return new Response(JSON.stringify({ data }), {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+    },
+  });
 }
 
 export async function PUT(request: NextRequest) {
@@ -56,6 +40,8 @@ export async function PUT(request: NextRequest) {
         microcopy: body.microcopy as any,
       },
     });
+
+    revalidateSiteContentCache();
 
     return Response.json({ success: true, data: updatedContent });
   } catch (error) {

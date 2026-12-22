@@ -6,6 +6,7 @@ import { can, maskProductCost } from '@/lib/permissions';
 import { audit } from '@/lib/audit';
 import { Role } from '@prisma/client';
 import { recordLuviChangeLog } from '@/lib/changelog';
+import { revalidateCatalogCache } from '@/lib/catalog/server-catalog';
 
 export const dynamic = 'force-dynamic';
 
@@ -158,6 +159,8 @@ export async function PUT(
       after: { name: updated.name, price: updated.price },
     });
 
+    revalidateCatalogCache();
+
     let changeLog = null;
     if (isLuviBot) {
       changeLog = await recordLuviChangeLog({
@@ -228,6 +231,8 @@ export async function DELETE(
       before: { isActive: true },
       after: { isActive: false },
     });
+
+    revalidateCatalogCache();
 
     return NextResponse.json({ success: true, message: 'Produk berhasil dinonaktifkan.' });
   } catch (error: any) {

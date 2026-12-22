@@ -9,6 +9,7 @@ import { prisma } from '@/lib/db';
 import { getAuthUser } from '@/lib/auth';
 import { can, maskProductCost } from '@/lib/permissions';
 import { audit } from '@/lib/audit';
+import { revalidateCatalogCache } from '@/lib/catalog/server-catalog';
 
 export const dynamic = 'force-dynamic';
 
@@ -133,6 +134,8 @@ export async function POST(request: NextRequest) {
       entityId: newProduct.id,
       after: { name, slug, price, model },
     });
+
+    revalidateCatalogCache();
 
     return NextResponse.json({
       success: true,

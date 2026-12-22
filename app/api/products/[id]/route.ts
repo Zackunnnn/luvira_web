@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db';
 import { isOwner } from '@/lib/auth';
 import { Product } from '@/types/product';
 import { resolveSockImage } from '@/lib/products/sock-images';
+import { revalidateCatalogCache } from '@/lib/catalog/server-catalog';
 
 export const dynamic = 'force-dynamic';
 
@@ -72,6 +73,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       }))
     };
 
+    revalidateCatalogCache();
     return Response.json({ success: true, data: mappedProduct });
   } catch (error) {
     console.error(`[Products API] Error PUT:`, error);
@@ -92,6 +94,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
       data: { isActive: false },
     });
 
+    revalidateCatalogCache();
     return Response.json({ success: true });
   } catch (error) {
     console.error(`[Products API] Error DELETE:`, error);
